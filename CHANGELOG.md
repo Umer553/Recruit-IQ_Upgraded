@@ -1,0 +1,90 @@
+# Changelog
+
+All notable changes to RecruitIQ. Defect numbers refer to the v2 upgrade
+brief (code review of `AI_powered_Resume_screening-` at commit `5fc9fa9`).
+
+## [Unreleased] - upgrade/v2
+
+### Project
+- New standalone project, separate from the original portfolio repository
+  (which keeps its Streamlit dashboard). Baseline imported unchanged from
+  `5fc9fa9`; the dashboard and the print-only `test_*.py` scripts were not
+  carried over.
+- MIT `LICENSE` added (#18).
+
+### Phase 1 - defects reproduced with failing tests, then fixed
+Every fix below has a test in `tests/` that failed before the change.
+
+**Parsing**
+- #1 PDF columns: pages are no longer split at the midpoint. Words are grouped
+  into rows and a page is split only when a real gutter exists (an empty band
+  almost no row crosses, with left-aligned text on both sides). Narrow date
+  columns ("timeline" layouts) are not split. Single-column, two-column,
+  sidebar and timeline fixtures are covered.
+- #2 `clean_text` keeps one line per visual line (no paragraph merging, no
+  fuzzy de-duplication). Title Case headers now work.
+- #3 Tesseract/Poppler are found via `RECRUITIQ_TESSERACT_CMD` /
+  `RECRUITIQ_POPPLER_PATH` or PATH; nothing hardcoded. OCR is optional and
+  degrades to a clear warning.
+- New finding: bullets and `|` separators counted as "noise" sent ordinary
+  PDFs to OCR, and without Tesseract the real text was replaced by an empty
+  string. Breakage is now judged on unmapped-glyph share, single characters
+  and alphanumeric density, and OCR output never replaces a better text layer.
+- DOCX: paragraphs and tables are read in document order; merged cells once.
+- Plain-text resumes (`.txt`, `.md`) are supported.
+- Largest-font text on page 1 is used as a name hint, so a sidebar read first
+  doesn't turn "IFRS" into the candidate's name.
+
+**Extraction**
+- #4 Skill boundaries work for `C++`, `C#`, `.NET`; single-letter `R` no longer
+  matches `R&D` or `Mr.`.
+- #5 Vocabulary extended with accounting, healthcare, legal, HR, design,
+  marketing and general business skills, plus surface forms (tax -> taxation).
+  JD-specific tools (CamelCase names, acronyms, capitalised names after
+  "with/in/using") are taken from requirement lines and looked for in resumes.
+- #6 One combined date-range regex: each range is matched once (no extra
+  January-start duplicate). Month precision, inclusive months, injectable
+  `today=`, mid-year convention for year-only dates (flagged), two-digit-year
+  pivot. Gaps between jobs are reported.
+- #7 Section headers are recognised only on short header-shaped lines; a
+  sentence containing "experience" or a bullet mentioning "skills" no longer
+  starts or ends a section.
+- #8 Job blocks are anchored on dated lines (no job-title whitelist), roles are
+  read from the job header only, every range in a block counts, and the role
+  taxonomy covers accountant, doctor, nurse, lawyer, HR and designer roles.
+- Regex name fallback limited to the first five lines (it was picking
+  employers such as "Meridian Supply Co" as the candidate's name).
+
+**Scoring**
+- #8 Domains without a role taxonomy (general, LLM-created) report role
+  experience as not applicable and its weight is redistributed, so a perfect
+  candidate can reach 1.0.
+- #9 One `experience_score` (in `experience_extractor`), monotonic, exactly
+  1.0 at the requirement.
+- #10 JD years parsed as a range ("3-5 years" -> min 3, max 5); mentions
+  without experience context ("founded 25 years ago") are ignored.
+- #11 Semantic similarity reads the whole resume in overlapping chunks
+  instead of the first 1,500 characters. It is now opt-in (`use_semantic`),
+  because it needs the model download. Calibrating its raw cosine range is
+  deferred to the evaluation phase.
+- #12 Domain detection uses whole-word matches, job titles weigh more than
+  topic words, and a clear lead is required; "ca", "bar", "school" etc. no
+  longer mislabel JDs. Marketing and nurse JDs now fall back to `general`.
+- #14 Decisions are neutral bands (Strong / Partial / Low match - review
+  manually) with a human-decision notice; the summary counts each band.
+  Thresholds 0.60 / 0.42 are provisional until measured.
+- #15 Implied skills are added to the candidate side only and reported
+  separately as `implied_skills`. Implications trimmed to near-certain ones.
+- #16 No pickle cache and no directory created at import; embeddings are
+  cached in memory, and the semantic layer is optional.
+
+**Pipeline and network**
+- #13 Fixed the undefined `pdf_path`; a resume without an extractable name is
+  kept (file name as label, flagged for review). Unreadable files are returned
+  and exported as `failures_*.json` instead of disappearing.
+- #17 Offline by default. HuggingFace NER (`use_bert=True`) and the Anthropic
+  domain fallback (`allow_llm=True`) are explicit opt-ins; API keys are read
+  only at call time; non-200 responses fall back cleanly. `requests` and
+  `python-dotenv` are optional.
+- #18 pytest suite with synthetic, generated fixtures and a network guard;
+  hardcoded `C:\` paths removed from `__main__` blocks.

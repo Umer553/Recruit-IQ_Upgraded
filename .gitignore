@@ -37,3 +37,6 @@ graphify-out/
 # Secrets / env
 .env
 .env.*
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/

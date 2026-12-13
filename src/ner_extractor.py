@@ -1,20 +1,33 @@
+"""
+ner_extractor.py
+Candidate identity and contact extraction.
+
+Offline by default: names come from spaCy (if installed), a first-line
+heuristic and a regex fallback. The BERT NER layer (dslim/bert-base-NER via
+the HuggingFace Inference API) is an opt-in research component: it sends
+resume text to huggingface.co and only runs with ``use_bert=True`` and an
+HF_API_TOKEN in the environment. The token is read at call time, never at import.
+"""
 import os
 import re
-import requests
 from dataclasses import dataclass
-from rapidfuzz import fuzz
-import env_loader  # noqa: F401 — loads .env into os.environ before any reads below
 
-# ── HuggingFace Serverless Inference API ─────────────────────────────────────
+from rapidfuzz import fuzz
+
+# ── HuggingFace Serverless Inference API (opt-in) ────────────────────────────
 # Model : dslim/bert-base-NER (BERT-base fine-tuned on CoNLL-2003)
-# Why   : Dramatically better PERSON detection than spaCy en_core_web_sm,
-#          especially for non-Western names — no local GPU or large RAM needed.
-# Auth  : Requires a FREE HuggingFace token (huggingface.co → Settings → Tokens)
-#          Set the env var:  HF_API_TOKEN=hf_xxxxxxxxxxxxxxxxxxxx
-#          Free tier: 1,000 API calls/day.  Falls back to spaCy when not set.
+# Auth  : free HuggingFace token in HF_API_TOKEN. Free tier: 1,000 calls/day.
 _HF_NER_URL = "https://router.huggingface.co/hf-inference/models/dslim/bert-base-NER"
-_HF_TOKEN   = os.environ.get("HF_API_TOKEN", "")
-_HF_HEADERS = {"Authorization": f"Bearer {_HF_TOKEN}"} if _HF_TOKEN else {}
+
+
+def _hf_token() -> str:
+    return os.environ.get("HF_API_TOKEN", "")
+
+
+def _hf_headers() -> dict:
+    token = _hf_token()
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
 
 # spaCy model — lazy-loaded only when BERT API is unavailable
 _nlp = None
@@ -104,6 +117,7 @@ REJECT_WORDS = {
 NAME_CONFIDENCE = {
     "bert_ner_anchored": 0.97,   # BERT PER + corroborated by email/LinkedIn/filename
     "bert_ner":          0.95,   # dslim/bert-base-NER (pretrained, highest accuracy)
+    "layout_title":      0.85,   # largest-font line on page 1 of a PDF
     "spacy_ner":         0.90,
     "first_line":        0.75,
     "regex_fallback":    0.60,
@@ -232,13 +246,15 @@ def is_valid_name(name: str) -> bool:
 # EXTRACTION METHODS
 # =========================================================
 def _bert_call(text_chunk: str) -> list:
-    """Single HF API call. Returns entity list or [] on any failure."""
+    """Single HF API call (NETWORK). Returns entity list or [] on any failure."""
     try:
+        import requests
+
         payload = {
             "inputs": text_chunk,
             "parameters": {"aggregation_strategy": "simple"},
         }
-        resp = requests.post(_HF_NER_URL, headers=_HF_HEADERS,
+        resp = requests.post(_HF_NER_URL, headers=_hf_headers(),
                              json=payload, timeout=8)
         if resp.status_code != 200:
             return []
@@ -306,7 +322,7 @@ def extract_name_bert(text: str) -> str | None:
     Adjacent PER tokens are merged so 'Gail L' + 'Lugo' -> 'Gail L Lugo'.
     Falls back silently when token absent or on any network/API error.
     """
-    if not _HF_TOKEN:
+    if not _hf_token():
         return None
 
     # Four overlapping windows cover the first ~3000 chars of any resume.
@@ -409,7 +425,7 @@ def extract_entities_bert(text: str) -> dict:
     Uses the same 4 sliding windows as the PER extractor.
     Max 4 API calls per resume — all results reused, no redundant calls.
     """
-    if not _HF_TOKEN:
+    if not _hf_token():
         return {"per": None, "per_candidates": [], "orgs": [], "location": None}
 
     windows = [
@@ -482,7 +498,7 @@ def extract_name_first_line(text: str) -> str | None:
     Fallback 1: Most resumes put the candidate name on the
     very first non-empty, non-email, non-phone line.
     """
-    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
 
     for line in lines[:5]:  # check first 5 non-empty lines
         # Skip lines that look like contact info
@@ -500,6 +516,12 @@ def extract_name_first_line(text: str) -> str | None:
             return line
 
     return None
+
+
+def _top_lines(text: str, n: int = 5) -> str:
+    """The first n non-empty lines - where a candidate's name actually appears.
+    Scanning further picks up employers and referees as 'names'."""
+    return "\n".join([ln for ln in text.split("\n") if ln.strip()][:n])
 
 
 def extract_name_regex(header_text: str) -> str | None:
@@ -551,7 +573,7 @@ def extract_github(text: str) -> str | None:
 # =========================================================
 # MAIN EXTRACTOR — returns structured result with confidence
 # =========================================================
-def extract_name_ner(text: str) -> ExtractedName:
+def extract_name_ner(text: str, use_bert: bool = False) -> ExtractedName:
     """
     Four-layer name extraction with confidence scoring.
     Layer 0: dslim/bert-base-NER pretrained BERT model (confidence 0.95)
@@ -564,8 +586,8 @@ def extract_name_ner(text: str) -> ExtractedName:
 
     header_text = "\n".join(text.split("\n")[:30])
 
-    # ── Layer 0: BERT NER — full text, sliding window ────────────
-    name = extract_name_bert(text)
+    # ── Layer 0: BERT NER (opt-in, network) ──────────────────────
+    name = extract_name_bert(text) if use_bert else None
     if name:
         return ExtractedName(
             value=name,
@@ -592,7 +614,7 @@ def extract_name_ner(text: str) -> ExtractedName:
         )
 
     # ── Layer 3: Regex fallback ───────────────────────────────────
-    name = extract_name_regex(header_text)
+    name = extract_name_regex(_top_lines(text))
     if name:
         return ExtractedName(
             value=name.title(),
@@ -603,7 +625,18 @@ def extract_name_ner(text: str) -> ExtractedName:
     return ExtractedName(value=None, confidence=0.0, source="failed")
 
 
-def extract_all_contact_info(text: str, pdf_filename: str | None = None) -> dict:
+def _name_from_hints(name_hints) -> "ExtractedName | None":
+    for hint in name_hints or ():
+        hint = re.sub(r"\s+", " ", hint).strip()
+        if is_valid_name(hint):
+            value = hint.title() if hint.isupper() else hint
+            return ExtractedName(value=value, confidence=NAME_CONFIDENCE["layout_title"],
+                                 source="layout_title")
+    return None
+
+
+def extract_all_contact_info(text: str, pdf_filename: str | None = None,
+                             use_bert: bool = False, name_hints=None) -> dict:
     """
     Single call to extract all contact fields + BERT multi-entity results.
     Used by information_extractor.py.
@@ -613,7 +646,7 @@ def extract_all_contact_info(text: str, pdf_filename: str | None = None) -> dict
     The chosen name is disambiguated against email local-part, LinkedIn slug,
     and PDF filename so that referees / managers / collaborators mentioned in
     the resume body do not win over the actual candidate.
-    Falls back to the 4-layer heuristic pipeline when token is absent.
+    Falls back to the offline layers unless use_bert=True and a token is set.
     """
     # Compute contact info first — these double as anchors for name selection.
     email    = extract_email(text)
@@ -621,7 +654,7 @@ def extract_all_contact_info(text: str, pdf_filename: str | None = None) -> dict
     linkedin = extract_linkedin(text)
     github   = extract_github(text)
 
-    if _HF_TOKEN:
+    if use_bert and _hf_token():
         bert_result    = extract_entities_bert(text)
         per_candidates = list(bert_result.get("per_candidates", []))
         anchors        = _build_anchor_tokens(email, linkedin, pdf_filename)
@@ -681,7 +714,7 @@ def extract_all_contact_info(text: str, pdf_filename: str | None = None) -> dict
             name_result = _fallback_name_extraction(text)
     else:
         bert_result = {"per": None, "per_candidates": [], "orgs": [], "location": None}
-        name_result = _fallback_name_extraction(text)
+        name_result = _name_from_hints(name_hints) or _fallback_name_extraction(text)
 
     return {
         "name":            name_result.value,
@@ -703,14 +736,17 @@ def _fallback_name_extraction(text: str) -> ExtractedName:
 
     name = extract_name_spacy(header_text)
     if name:
-        return ExtractedName(value=name.title(), confidence=NAME_CONFIDENCE["spacy_ner"], source="spacy_ner")
+        return ExtractedName(value=name.title(), confidence=NAME_CONFIDENCE["spacy_ner"],
+                             source="spacy_ner")
 
     name = extract_name_first_line(text)
     if name:
-        return ExtractedName(value=name.title(), confidence=NAME_CONFIDENCE["first_line"], source="first_line")
+        return ExtractedName(value=name.title(), confidence=NAME_CONFIDENCE["first_line"],
+                             source="first_line")
 
-    name = extract_name_regex(header_text)
+    name = extract_name_regex(_top_lines(text))
     if name:
-        return ExtractedName(value=name.title(), confidence=NAME_CONFIDENCE["regex_fallback"], source="regex_fallback")
+        return ExtractedName(value=name.title(), confidence=NAME_CONFIDENCE["regex_fallback"],
+                             source="regex_fallback")
 
     return ExtractedName(value=None, confidence=0.0, source="failed")

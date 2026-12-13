@@ -1,30 +1,27 @@
 """
-batch_test.py — Entry Point
-AI-Powered Resume Screening System
+batch_test.py - command-line entry point (Phase 1 layout).
 
 Usage:
-    python batch_test.py
-    python batch_test.py --folder "path/to/resumes"
-    python batch_test.py --jd "path/to/jd.txt"
+    python batch_test.py --folder path/to/resumes --jd path/to/jd.txt
+    python batch_test.py --folder resumes --test          # sample ML Engineer JD
+
+Fully offline by default. Network features are explicit opt-ins:
+    --bert-ner    send resume text to the HuggingFace NER API (needs HF_API_TOKEN)
+    --llm-domain  send the JD to the Anthropic API for unknown domains (needs ANTHROPIC_API_KEY)
+    --semantic    load the MiniLM embedding model (downloads it on first use)
 """
 
-import env_loader  # noqa: F401 — must be first; loads .env before any local imports
-import os
-import sys
+from __future__ import annotations
+
 import argparse
+import logging
+import sys
+from datetime import date
+from pathlib import Path
+
+from matcher import DECISION_NOTICE
 from ranker import rank_resumes
 
-# =========================================================
-# DEFAULT PATHS
-# =========================================================
-DEFAULT_RESUME_FOLDER = os.path.join(
-    os.path.dirname(__file__),
-    "..", "resumes", "data"
-)
-
-# =========================================================
-# JD INPUT — runtime input, not hardcoded
-# =========================================================
 SAMPLE_JD = """
 We are hiring a Machine Learning Engineer.
 
@@ -33,7 +30,6 @@ Requirements:
 - PyTorch or TensorFlow experience
 - Natural Language Processing (NLP)
 - Deep Learning and neural networks
-- Data preprocessing and feature engineering
 - Model deployment and MLOps
 - REST APIs using FastAPI or Flask
 - Docker and version control (Git)
@@ -41,116 +37,61 @@ Requirements:
 Minimum 2+ years of relevant experience required.
 """
 
-def get_job_description(jd_file: str = None) -> str:
-    """
-    Gets JD from:
-    1. File path argument (--jd flag)
-    2. Interactive input (user pastes at runtime)
-    3. Sample JD fallback (for testing)
-    """
-    # From file
-    if jd_file and os.path.exists(jd_file):
-        with open(jd_file, "r", encoding="utf-8") as f:
-            jd = f.read().strip()
-        print(f"✅ JD loaded from file: {jd_file}")
-        return jd
 
-    # Interactive input
-    print("\n" + "="*55)
-    print("  PASTE JOB DESCRIPTION")
-    print("  (paste text, then press Enter twice to finish)")
-    print("="*55)
-
-    lines = []
+def get_job_description(jd_file: str | None) -> str:
+    if jd_file:
+        return Path(jd_file).read_text(encoding="utf-8").strip()
+    print("Paste the job description, then an empty line twice to finish:")
+    lines: list[str] = []
     try:
         while True:
             line = input()
             if line == "" and lines and lines[-1] == "":
                 break
             lines.append(line)
-        jd = "\n".join(lines).strip()
     except EOFError:
-        jd = ""
-
-    # Fallback to sample if nothing entered
-    if not jd:
-        print("\n⚠ No JD entered — using sample ML Engineer JD for testing\n")
-        jd = SAMPLE_JD
-
-    return jd
+        pass
+    return "\n".join(lines).strip()
 
 
-# =========================================================
-# ARGUMENT PARSER
-# =========================================================
-def parse_args():
-    parser = argparse.ArgumentParser(
-        description="AI-Powered Resume Screening System"
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="RecruitIQ resume screening (offline by default)")
+    p.add_argument("--folder", default="resumes", help="folder of resumes (PDF, DOCX, TXT, images)")
+    p.add_argument("--jd", default=None, help="job description .txt file")
+    p.add_argument("--out", default="outputs", help="output folder for JSON/CSV")
+    p.add_argument("--today", default=None, help="YYYY-MM-DD used for 'Present' (default: today)")
+    p.add_argument("--test", action="store_true", help="use the sample ML Engineer JD")
+    p.add_argument("--semantic", action="store_true", help="opt in to embedding similarity")
+    p.add_argument("--bert-ner", action="store_true", help="opt in to HuggingFace NER (network)")
+    p.add_argument("--llm-domain", action="store_true", help="opt in to Anthropic domain fallback (network)")
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    if args.bert_ner or args.llm_domain:
+        import env_loader  # noqa: F401 - loads API keys from .env for opt-in features
+
+    jd_text = SAMPLE_JD if args.test else get_job_description(args.jd)
+    if not jd_text:
+        sys.exit("No job description given (use --jd or --test).")
+    if not Path(args.folder).is_dir():
+        sys.exit(f"Resume folder not found: {args.folder}")
+
+    results, failures = rank_resumes(
+        jd_text, args.folder, output_dir=args.out,
+        today=date.fromisoformat(args.today) if args.today else None,
+        return_failures=True, use_semantic=args.semantic,
+        use_bert=args.bert_ner, allow_llm=args.llm_domain,
     )
-    parser.add_argument(
-        "--folder",
-        type=str,
-        default=DEFAULT_RESUME_FOLDER,
-        help="Path to resume folder (searches subfolders; accepts PDF, DOCX, JPG, PNG, BMP, TIFF)"
-    )
-    parser.add_argument(
-        "--jd",
-        type=str,
-        default=None,
-        help="Path to job description .txt file (optional)"
-    )
-    parser.add_argument(
-        "--test",
-        action="store_true",
-        help="Run with sample JD against all resumes (quick test mode)"
-    )
-    return parser.parse_args()
-
-
-# =========================================================
-# ENTRY POINT
-# =========================================================
-def main():
-    args = parse_args()
-
-    # ── Get job description ───────────────────────────────
-    if args.test:
-        print("\n🧪 TEST MODE — using sample ML Engineer JD")
-        jd_text = SAMPLE_JD
-    else:
-        jd_text = get_job_description(args.jd)
-
-    # ── Validate resume folder ────────────────────────────
-    resume_folder = args.folder
-    if not os.path.exists(resume_folder):
-        print(f"\n❌ Resume folder not found: {resume_folder}")
-        print("   Update DEFAULT_RESUME_FOLDER or use --folder flag")
-        sys.exit(1)
-
-    # ── Run full pipeline via ranker.py ───────────────────
-    # Everything else (parsing, extraction, scoring,
-    # ranking, export) is handled inside rank_resumes()
-    results = rank_resumes(
-        job_description = jd_text,
-        resume_folder   = resume_folder,
-    )
-
-    if not results:
-        print("\n⚠ No results generated. Check resume folder and PDF quality.")
-        return
-
-    # ── Quick top-3 summary ───────────────────────────────
-    print("\n🏆 TOP CANDIDATES:\n")
-    for r in results[:3]:
-        print(f"  #{r.rank} {r.name}")
-        print(f"     Score    : {r.final_score*100:.1f}%")
-        print(f"     Decision : {r.decision}")
-        print(f"     Skills   : {', '.join(r.matched_skills[:5])}")
-        print(f"     Missing  : {', '.join(r.missing_skills[:3])}")
-        print()
-
-    print(f"📁 Full results saved to: outputs/")
-    print(f"   Run again with a different JD to compare rankings.\n")
+    for r in results:
+        flag = "  [needs review]" if r.needs_review else ""
+        print(f"#{r.rank:<3} {r.name:<28} {r.final_score * 100:5.1f}%  {r.decision}{flag}")
+    for f in failures:
+        print(f"FAILED  {f['file']}: {f['reason']}")
+    print(f"\nResults written to {Path(args.out).resolve()}")
+    print(DECISION_NOTICE)
 
 
 if __name__ == "__main__":

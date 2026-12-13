@@ -1,114 +1,352 @@
-import pdfplumber
-import pytesseract
-from pdf2image import convert_from_path
+"""
+pdf_parser.py
+Text extraction for resumes: PDF (layout-aware), DOCX, images (optional OCR)
+and plain text. Every parser returns a ParsedDocument and keeps line breaks,
+because section detection and job splitting downstream depend on them.
+
+Layout handling
+---------------
+PDF pages are read word by word with pdfplumber and grouped into rows. A page
+is only split into columns when a real vertical gutter exists: an empty x-band
+that almost no row crosses, with substantial, left-aligned text on both sides.
+A narrow column made mostly of dates (a "timeline" layout) is *not* split, so
+dates stay on the same line as the job they belong to. Without a gutter each
+row is read left to right, which keeps right-aligned dates next to job titles.
+
+OCR is optional. Tesseract and Poppler are found through environment
+variables or PATH (see resolve_tesseract_cmd / resolve_poppler_path); nothing
+is hardcoded. If OCR is unavailable or produces worse text, the text layer is
+kept.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
 import re
-from difflib import SequenceMatcher
-from dataclasses import dataclass
+import shutil
+from dataclasses import dataclass, field
 from pathlib import Path
+from statistics import median
 
-# ---------------------------------------------------------
-# Configure paths (Windows)
-# ---------------------------------------------------------
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-POPPLER_PATH = r"C:\Program Files\poppler-25.11.0\Library\bin"  # ← ADD THIS (adjust to your install path)
+log = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------
-# ParsedDocument — structured output with confidence
+# ParsedDocument - structured output with confidence
 # ---------------------------------------------------------
 @dataclass
 class ParsedDocument:
     text: str
-    extraction_method: str   # "pdfplumber" | "ocr"
-    confidence: float        # 0.0 – 1.0 (used by ranker for flagging)
+    extraction_method: str   # "pdfplumber" | "ocr" | "docx" | "image_ocr" | "text" | "*_unavailable"
+    confidence: float        # 0.0 - 1.0 (used by ranker for flagging)
     page_count: int
+    layouts: list[str] = field(default_factory=list)   # per page: "single" | "columns" | "empty"
+    warnings: list[str] = field(default_factory=list)
+    title_lines: list[str] = field(default_factory=list)  # largest-font lines on page 1 (name hints)
 
 
 # =========================================================
-# 1) COLUMN-AWARE EXTRACTION (pdfplumber)
+# 0) EXTERNAL TOOL RESOLUTION (no hardcoded OS paths)
 # =========================================================
-def extract_text_pdfplumber(pdf_path):
-    """
-    Column-aware extraction using pdfplumber.
-    Splits page into left/right halves and reads each
-    column independently to preserve reading order.
-    """
-    full_text = ""
+def resolve_tesseract_cmd() -> str | None:
+    """Tesseract binary from $RECRUITIQ_TESSERACT_CMD / $TESSERACT_CMD, else PATH."""
+    for var in ("RECRUITIQ_TESSERACT_CMD", "TESSERACT_CMD"):
+        value = os.environ.get(var)
+        if value and Path(value).exists():
+            return value
+    return shutil.which("tesseract")
 
+
+def resolve_poppler_path() -> str | None:
+    """Poppler bin dir from $RECRUITIQ_POPPLER_PATH / $POPPLER_PATH. None means 'use PATH'."""
+    for var in ("RECRUITIQ_POPPLER_PATH", "POPPLER_PATH"):
+        value = os.environ.get(var)
+        if value and Path(value).is_dir():
+            return value
+    return None
+
+
+def ocr_available() -> bool:
+    """True when pytesseract is importable and a tesseract binary was found."""
     try:
-        with pdfplumber.open(pdf_path) as pdf:
-            for page in pdf.pages:
+        import pytesseract  # noqa: F401
+    except ImportError:
+        return False
+    return resolve_tesseract_cmd() is not None
 
-                page_width = page.width
 
-                # ── Try column-aware split first ──────────────────
-                left_bbox  = (0,            0, page_width / 2, page.height)
-                right_bbox = (page_width / 2, 0, page_width,   page.height)
+def pdf_ocr_available() -> bool:
+    """OCR of PDFs additionally needs pdf2image + Poppler's pdftoppm."""
+    if not ocr_available():
+        return False
+    try:
+        import pdf2image  # noqa: F401
+    except ImportError:
+        return False
+    return bool(resolve_poppler_path() or shutil.which("pdftoppm"))
 
-                left_crop  = page.crop(left_bbox)
-                right_crop = page.crop(right_bbox)
 
-                left_text  = left_crop.extract_text(x_tolerance=3, y_tolerance=3) or ""
-                right_text = right_crop.extract_text(x_tolerance=3, y_tolerance=3) or ""
+def _tesseract():
+    import pytesseract
 
-                # ── Decide: single-column or two-column ──────────
-                # If right column has very little text, treat as single column
-                if len(right_text.strip()) < 50:
-                    page_text = page.extract_text(x_tolerance=3, y_tolerance=3) or ""
+    pytesseract.pytesseract.tesseract_cmd = resolve_tesseract_cmd()
+    return pytesseract
+
+
+# =========================================================
+# 1) LAYOUT-AWARE EXTRACTION (pdfplumber)
+# =========================================================
+_DATE_LIKE = re.compile(
+    r"^(?:[A-Za-z]{3,9}\.?\s*['’`]?\s*\d{2,4}|\d{1,2}/\d{2,4}|(?:19|20)\d{2})"
+    r"(?:\s*(?:-|–|—|to|until)\s*"
+    r"(?:[A-Za-z]{3,9}\.?\s*['’`]?\s*\d{2,4}|\d{1,2}/\d{2,4}|(?:19|20)\d{2}|present|current|now|date))?$",
+    re.IGNORECASE,
+)
+
+MIN_GUTTER = 10.0          # points of empty space needed between columns
+MAX_CROSSING_SHARE = 0.12  # rows allowed to span the gutter (headers, name line)
+MIN_SIDE_ROW_SHARE = 0.25  # each column must have text on at least this share of rows
+MIN_SIDE_ROWS = 4
+
+
+def _group_rows(words: list[dict], y_tol: float = 3.0) -> list[dict]:
+    """Group words into visual rows by baseline (bottom), each sorted left to right."""
+    rows: list[dict] = []
+    for w in sorted(words, key=lambda w: (w["bottom"], w["x0"])):
+        if rows and abs(w["bottom"] - rows[-1]["bottom"]) <= y_tol:
+            rows[-1]["words"].append(w)
+        else:
+            rows.append({"bottom": w["bottom"], "top": w["top"], "words": [w]})
+    for r in rows:
+        r["words"].sort(key=lambda w: w["x0"])
+        r["top"] = min(w["top"] for w in r["words"])
+    return rows
+
+
+def _row_text(words: list[dict]) -> str:
+    return " ".join(w["text"] for w in words)
+
+
+def _find_gutter(rows: list[dict], page_width: float) -> float | None:
+    """Return the x position of a real column gutter, or None."""
+    n = len(rows)
+    if n < 2 * MIN_SIDE_ROWS:
+        return None
+    half = MIN_GUTTER / 2
+    max_crossing = max(1, int(n * MAX_CROSSING_SHARE))
+    candidates: list[tuple[float, int]] = []
+    x = page_width * 0.15
+    while x <= page_width * 0.85:
+        crossing = 0
+        for r in rows:
+            if any(w["x0"] - half < x < w["x1"] + half for w in r["words"]):
+                crossing += 1
+                if crossing > max_crossing:
+                    break
+        if crossing <= max_crossing:
+            candidates.append((x, crossing))
+        x += 1.0
+    if not candidates:
+        return None
+
+    # contiguous runs of candidate x positions -> pick the widest, least-crossed run
+    runs: list[list[tuple[float, int]]] = [[candidates[0]]]
+    for c in candidates[1:]:
+        if c[0] - runs[-1][-1][0] <= 1.01:
+            runs[-1].append(c)
+        else:
+            runs.append([c])
+
+    best = None
+    for run in runs:
+        # centre the gutter on the widest stretch with the fewest crossing rows
+        least = min(c[1] for c in run)
+        stretches: list[list[float]] = []
+        for x_pos, crossing in run:
+            if crossing == least:
+                if stretches and x_pos - stretches[-1][-1] <= 1.01:
+                    stretches[-1].append(x_pos)
                 else:
-                    # True two-column: read left then right
-                    page_text = left_text + "\n" + right_text
+                    stretches.append([x_pos])
+        widest = max(stretches, key=len)
+        gx = (widest[0] + widest[-1]) / 2
+        if _columns_are_real(rows, gx):
+            score = (-least, len(widest))
+            if best is None or score > best[0]:
+                best = (score, gx)
+    return best[1] if best else None
 
-                full_text += page_text + "\n"
 
-    except Exception as e:
-        print(f"PDFPlumber Error: {e}")
+def _side_segments(rows: list[dict], gx: float) -> tuple[list[list[dict]], list[list[dict]]]:
+    left, right = [], []
+    for r in rows:
+        lw = [w for w in r["words"] if w["x1"] <= gx]
+        rw = [w for w in r["words"] if w["x0"] >= gx]
+        if lw and len(lw) + len(rw) == len(r["words"]):
+            left.append(lw)
+        if rw and len(lw) + len(rw) == len(r["words"]):
+            right.append(rw)
+    return left, right
 
-    return full_text
+
+def _columns_are_real(rows: list[dict], gx: float) -> bool:
+    n = len(rows)
+    left, right = _side_segments(rows, gx)
+    for side in (left, right):
+        if len(side) < max(MIN_SIDE_ROWS, n * MIN_SIDE_ROW_SHARE):
+            return False
+        texts = [_row_text(seg) for seg in side]
+        # a column made mostly of dates is a timeline, not a column of content
+        if sum(1 for t in texts if _DATE_LIKE.match(t.strip())) / len(texts) >= 0.4:
+            return False
+    # the right column must be left-aligned (a real column start, not right-aligned dates)
+    starts = [seg[0]["x0"] for seg in right]
+    anchor = median(starts)
+    aligned = sum(1 for s in starts if abs(s - anchor) <= 4.0) / len(starts)
+    return aligned >= 0.6
 
 
-# =========================================================
-# 2) OCR FALLBACK
-# =========================================================
-def extract_text_ocr(pdf_path):
-    """
-    OCR using Tesseract with poppler path explicitly set.
-    """
-    text = ""
+def _emit_rows(rows: list[dict]) -> list[str]:
+    """Rows to lines, inserting a blank line where the vertical gap is large."""
+    if not rows:
+        return []
+    gaps = [b["top"] - a["bottom"] for a, b in zip(rows, rows[1:])]
+    typical = median(gaps) if gaps else 0.0
+    lines = [_row_text(rows[0]["words"])]
+    for gap, row in zip(gaps, rows[1:]):
+        if typical > 0 and gap > max(typical * 1.8, typical + 4):
+            lines.append("")
+        lines.append(_row_text(row["words"]))
+    return lines
 
+
+def _title_lines(rows: list[dict]) -> list[str]:
+    """Text set in the page's largest font (usually the candidate's name)."""
+    sizes = [w.get("size", 0) for r in rows for w in r["words"]]
+    if not sizes:
+        return []
+    top = max(sizes)
+    if top <= median(sizes) + 1:      # no distinctly larger text on the page
+        return []
+    out = []
+    for r in rows:
+        big = [w for w in r["words"] if w.get("size", 0) >= top - 0.5]
+        if big:
+            out.append(_row_text(big))
+    return out[:3]
+
+
+def _page_lines(page) -> tuple[list[str], str]:
+    lines, layout, _ = _page_lines_and_titles(page)
+    return lines, layout
+
+
+def _page_lines_and_titles(page) -> tuple[list[str], str, list[str]]:
+    words = page.extract_words(x_tolerance=2, y_tolerance=3, keep_blank_chars=False,
+                               extra_attrs=["size"])
+    if not words:
+        return [], "empty", []
+    rows = _group_rows(words)
+    titles = _title_lines(rows)
+    gx = _find_gutter(rows, float(page.width))
+    if gx is None:
+        return _emit_rows(rows), "single", titles
+
+    # Split into vertical bands at rows that span the gutter (e.g. a header).
+    lines: list[str] = []
+    band: list[dict] = []
+
+    def flush():
+        if not band:
+            return
+        left = [{**r, "words": [w for w in r["words"] if w["x1"] <= gx]} for r in band]
+        right = [{**r, "words": [w for w in r["words"] if w["x0"] >= gx]} for r in band]
+        left = [r for r in left if r["words"]]
+        right = [r for r in right if r["words"]]
+        if left:
+            lines.extend(_emit_rows(left))
+        if left and right:
+            lines.append("")
+        if right:
+            lines.extend(_emit_rows(right))
+        band.clear()
+
+    for r in rows:
+        spans = any(w["x0"] < gx < w["x1"] for w in r["words"])
+        if spans:
+            flush()
+            lines.append(_row_text(r["words"]))
+        else:
+            band.append(r)
+    flush()
+    return lines, "columns", titles
+
+
+def extract_pages_pdfplumber(pdf_path) -> tuple[list[str], list[str], list[str]]:
+    """Returns (page_texts, page_layouts, title_lines_of_page_1)."""
+    import pdfplumber
+
+    texts, layouts, titles = [], [], []
+    with pdfplumber.open(str(pdf_path)) as pdf:
+        for i, page in enumerate(pdf.pages):
+            lines, layout, page_titles = _page_lines_and_titles(page)
+            texts.append("\n".join(lines))
+            layouts.append(layout)
+            if i == 0:
+                titles = page_titles
+    return texts, layouts, titles
+
+
+def extract_text_pdfplumber(pdf_path) -> str:
+    """Layout-aware text for a PDF (empty string if the file can't be read)."""
     try:
-        images = convert_from_path(
-            pdf_path,
-            dpi=300,
-            poppler_path=POPPLER_PATH   # ← explicit path prevents silent failures
-        )
+        texts, _, _ = extract_pages_pdfplumber(pdf_path)
+    except Exception as e:  # corrupt or encrypted PDF
+        log.warning("pdfplumber could not read %s: %s", Path(pdf_path).name, e)
+        return ""
+    return "\n\n".join(t for t in texts if t)
 
+
+# =========================================================
+# 2) OCR (optional)
+# =========================================================
+def extract_text_ocr(pdf_path) -> str:
+    """OCR every page. Returns '' when OCR tools are not installed."""
+    if not pdf_ocr_available():
+        return ""
+    from pdf2image import convert_from_path
+
+    pytesseract = _tesseract()
+    text_parts = []
+    try:
+        images = convert_from_path(str(pdf_path), dpi=300, poppler_path=resolve_poppler_path())
         for img in images:
-            # PSM 6 = assume a single uniform block of text
-            # Helps with resume layouts
-            custom_config = r'--oem 3 --psm 6'
-            ocr_text = pytesseract.image_to_string(img, lang="eng", config=custom_config)
-            text += ocr_text + "\n"
-
+            # PSM 3 = automatic page segmentation (handles multi-column scans)
+            text_parts.append(pytesseract.image_to_string(img, lang="eng", config="--oem 3 --psm 3"))
     except Exception as e:
-        print(f"OCR Error: {e}")
+        log.warning("OCR failed for %s: %s", Path(pdf_path).name, e)
+    return "\n".join(text_parts)
 
-    return text
+
+def _two_digit_year(yy: int) -> int:
+    from datetime import date
+
+    pivot = date.today().year % 100 + 1
+    return 2000 + yy if yy <= pivot else 1900 + yy
 
 
-# =========================================================
-# 3) OCR NOISE CLEANER (NEW)
-# =========================================================
 OCR_CORRECTIONS = [
-    (r"[''`](\d{2})\b",                    r"20\1"),       # Aug'22 → Aug 2022
+    (r"\b([A-Za-z]{3,9})\s?['’`](\d{2})\b", lambda m: f"{m.group(1)} {_two_digit_year(int(m.group(2)))}"),
     (r"\b(\d{4})\s*[-–]\s*[Pp]re[sc]ent", r"\1 - Present"),
-    (r"\bCun?ent\b",                        "Current"),     # OCR misread
-    (r"\bPiesent\b",                        "Present"),     # OCR misread
-    (r"\bTill [Dd]ate\b",                   "Present"),
-    (r"(\d)\s+(\d{3})\b",                   r"\1\2"),       # 2 023 → 2023
-    (r"\brn\b",                             "m"),           # rn → m (font misread)
-    (r"\bI{2,}\b",                          ""),            # III artifacts
+    (r"\bCun?ent\b", "Current"),
+    (r"\bPiesent\b", "Present"),
+    (r"\bTill [Dd]ate\b", "Present"),
+    (r"\b([12])\s(\d{3})\b", r"\1\2"),          # "2 023" -> "2023"
+    (r"\brn\b", "m"),
+    (r"\bI{2,}\b", ""),
 ]
+
 
 def clean_ocr_noise(text: str) -> str:
     for pattern, replacement in OCR_CORRECTIONS:
@@ -117,265 +355,219 @@ def clean_ocr_noise(text: str) -> str:
 
 
 # =========================================================
-# 4) BROKEN LAYOUT DETECTION + CONFIDENCE SCORE
+# 3) QUALITY / CONFIDENCE
 # =========================================================
 def assess_text_quality(text: str) -> tuple[bool, float]:
     """
-    Returns (is_broken: bool, confidence: float 0-1)
-    Confidence is passed through the pipeline for flagging.
-    """
-    if not text or len(text.strip()) == 0:
-        return True, 0.0
+    Returns (is_broken, confidence 0-1).
 
+    'Broken' means the text layer is missing or garbled (too few words, mostly
+    single characters, unmapped glyphs, or low alphanumeric density). Bullets
+    and separators such as • and | are normal in resumes and are not penalised
+    as breakage.
+    """
+    if not text or not text.strip():
+        return True, 0.0
     words = text.split()
     if len(words) < 30:
         return True, 0.1
 
-    # Single character word ratio
-    single_chars   = sum(1 for w in words if len(w) == 1)
-    ratio_single   = single_chars / len(words)
+    single = sum(1 for w in words if len(w) == 1 and w.isalnum()) / len(words)
+    # unmapped glyphs as a share of all characters: a few (cid:N) bullets are
+    # normal, a page that is mostly (cid:N) is not
+    glyphs = re.sub(r"\s", "", re.sub(r"\(cid:\d+\)", "\x00", text))
+    cid = (glyphs.count("\x00") + glyphs.count("�")) / max(len(glyphs), 1)
+    stripped = glyphs.replace("\x00", "")
+    alnum = sum(c.isalnum() for c in stripped) / max(len(stripped), 1)
 
-    # Symbol noise ratio
-    symbol_count   = len(re.findall(r"[◆•|■►▪]", text))
-    symbol_ratio   = symbol_count / max(len(words), 1)
-
-    # Short line ratio
-    lines          = text.splitlines()
-    short_lines    = sum(1 for l in lines if 0 < len(l.strip()) <= 4)
-    line_ratio     = short_lines / max(len(lines), 1)
-
-    # Alphanumeric density (garbled OCR has low density)
-    alnum_ratio    = sum(c.isalnum() or c.isspace() for c in text) / len(text)
-
-    # ── Compute confidence ────────────────────────────────
-    penalty = (
-        ratio_single  * 0.4 +
-        symbol_ratio  * 0.3 +
-        line_ratio    * 0.2 +
-        (1 - alnum_ratio) * 0.1
-    )
+    penalty = single * 0.5 + cid * 0.8 + max(0.0, 0.75 - alnum) * 1.0
     confidence = round(max(0.0, min(1.0, 1.0 - penalty)), 2)
-
-    is_broken = ratio_single > 0.18 or symbol_ratio > 0.02 or line_ratio > 0.30
-
+    is_broken = single > 0.3 or cid > 0.05 or alnum < 0.55
     return is_broken, confidence
 
 
 # =========================================================
-# 5) TEXT CLEANER
+# 4) TEXT CLEANER - keeps line structure
 # =========================================================
 def clean_text(text: str) -> str:
     """
-    Clean and deduplicate resume text.
-    Fixed: short-line threshold raised to avoid breaking
-    skill lists, company names, date ranges.
+    Normalise whitespace while keeping one line per visual line.
+    Runs of blank lines collapse to a single blank line. Nothing is merged,
+    reordered or de-duplicated, so downstream section detection still works.
     """
-    # Remove cid encoded artifacts
-    text = re.sub(r'\(cid:\d+\)', '•', text)
-
-    # Normalize whitespace
-    text = re.sub(r'[ \t]+', ' ', text)
-    text = re.sub(r'\r', '\n', text)
-
-    raw_lines = [l.strip() for l in text.split('\n') if len(l.strip()) > 0]
-
-    paragraphs = []
-    buffer = ""
-
-    for line in raw_lines:
-        # ── FIX: raised threshold 35 → 60 ────────────────
-        # 35 was too aggressive — broke skill lines, date ranges
-        # 60 still catches true section headers (EDUCATION, SKILLS etc.)
-        if len(line) < 60 and line.isupper():
-            # Only break on ALL-CAPS short lines (section headers)
-            if buffer:
-                paragraphs.append(buffer.strip())
-                buffer = ""
-            paragraphs.append(line)
-            continue
-
-        buffer += " " + line
-
-    if buffer:
-        paragraphs.append(buffer.strip())
-
-    # ── Deduplicate paragraphs ────────────────────────────
-    unique_paragraphs = []
-    for para in paragraphs:
-        duplicate = False
-        for existing in unique_paragraphs:
-            similarity = SequenceMatcher(None, para.lower(), existing.lower()).ratio()
-            if similarity > 0.82:
-                duplicate = True
-                break
-        if not duplicate:
-            unique_paragraphs.append(para)
-
-    return "\n\n".join(unique_paragraphs)
+    text = re.sub(r"\(cid:\d+\)", "•", text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace(" ", " ")
+    out: list[str] = []
+    for raw in text.split("\n"):
+        line = re.sub(r"[ \t\f\v]+", " ", raw).strip()
+        if line:
+            out.append(line)
+        elif out and out[-1] != "":
+            out.append("")
+    while out and out[-1] == "":
+        out.pop()
+    return "\n".join(out)
 
 
 # =========================================================
-# 6) MAIN FUNCTION — returns ParsedDocument now
+# 5) PDF ENTRY POINT
 # =========================================================
 def extract_text_from_pdf(pdf_path) -> ParsedDocument:
-    """
-    Hybrid Resume Parsing Pipeline.
-    Now returns ParsedDocument with confidence score
-    instead of raw string — used by ranker for flagging.
-    """
-    import os
-    page_count = 0
-
+    """Text layer first; OCR only if the text layer is missing or garbled."""
+    warnings: list[str] = []
     try:
-        with pdfplumber.open(pdf_path) as pdf:
-            page_count = len(pdf.pages)
-    except Exception:
-        pass
+        texts, layouts, titles = extract_pages_pdfplumber(pdf_path)
+        text = "\n\n".join(t for t in texts if t)
+    except Exception as e:
+        texts, layouts, titles, text = [], [], [], ""
+        warnings.append(f"text layer unreadable: {e}")
 
-    # Step 1 — Column-aware extraction
-    text = extract_text_pdfplumber(pdf_path)
-
-    # Step 2 — Assess quality
     is_broken, confidence = assess_text_quality(text)
     method = "pdfplumber"
 
-    # Step 3 — OCR fallback if broken
     if is_broken:
-        print(f"⚠ Broken layout detected → Switching to OCR... [{os.path.basename(pdf_path)}]")
-        text = extract_text_ocr(pdf_path)
-        text = clean_ocr_noise(text)          # ← NEW: clean OCR noise before anything else
-        method = "ocr"
-        _, confidence = assess_text_quality(text)   # re-assess after OCR
-
-    # Step 4 — Clean and deduplicate
-    text = clean_text(text)
+        if pdf_ocr_available():
+            log.info("Text layer looks broken, trying OCR: %s", Path(pdf_path).name)
+            ocr_text = clean_ocr_noise(extract_text_ocr(pdf_path))
+            ocr_broken, ocr_conf = assess_text_quality(ocr_text)
+            if ocr_text.strip() and (not ocr_broken or ocr_conf > confidence):
+                text, confidence, method = ocr_text, ocr_conf, "ocr"
+            else:
+                warnings.append("OCR did not improve the text; kept the text layer")
+        else:
+            warnings.append(
+                "text layer missing or garbled and OCR is not available "
+                "(install the [ocr] extra plus Tesseract and Poppler)"
+            )
 
     return ParsedDocument(
-        text=text,
+        text=clean_text(text),
         extraction_method=method,
         confidence=confidence,
-        page_count=page_count
+        page_count=len(layouts),
+        layouts=layouts,
+        warnings=warnings,
+        title_lines=titles if method == "pdfplumber" else [],
     )
 
 
 # =========================================================
-# 7) WORD DOCUMENT PARSER (.docx)
+# 6) WORD DOCUMENT PARSER (.docx) - body order preserved
 # =========================================================
-def extract_text_from_docx(docx_path: str) -> ParsedDocument:
+def extract_text_from_docx(docx_path) -> ParsedDocument:
     """
-    Extracts text from a .docx Word document.
-    Covers paragraphs, tables, and section headers/footers.
-    Returns ParsedDocument with extraction_method="docx".
-    Note: python-docx has no page count API; page_count is set to 1.
+    Paragraphs and tables in document order (resume templates often use
+    tables for layout). Merged cells are read once. Headers and footers
+    follow the body. python-docx has no page count; page_count is 1.
     """
     from docx import Document
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
 
-    doc = Document(docx_path)
-    parts = []
+    doc = Document(str(docx_path))
+    parts: list[str] = []
 
-    for para in doc.paragraphs:
-        t = para.text.strip()
-        if t:
-            parts.append(t)
+    def walk(container):
+        body = container.element.body if hasattr(container, "element") else container._element
+        for child in body.iterchildren():
+            tag = child.tag.rsplit("}", 1)[-1]
+            if tag == "p":
+                parts.append(Paragraph(child, container).text)
+            elif tag == "tbl":
+                table = Table(child, container)
+                seen = set()
+                for row in table.rows:
+                    for cell in row.cells:
+                        if id(cell._tc) in seen:
+                            continue
+                        seen.add(id(cell._tc))
+                        parts.extend(p.text for p in cell.paragraphs)
+                    parts.append("")
 
-    for table in doc.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                t = cell.text.strip()
-                if t:
-                    parts.append(t)
-
+    walk(doc)
     for section in doc.sections:
         for hf in (section.header, section.footer):
             try:
                 if not hf.is_linked_to_previous:
-                    for para in hf.paragraphs:
-                        t = para.text.strip()
-                        if t:
-                            parts.append(t)
+                    parts.extend(p.text for p in hf.paragraphs)
             except Exception:
                 pass
 
-    raw_text = "\n".join(parts)
-    text = clean_text(raw_text)
+    text = clean_text("\n".join(parts))
     _, confidence = assess_text_quality(text)
-
-    return ParsedDocument(
-        text=text,
-        extraction_method="docx",
-        confidence=confidence,
-        page_count=1,
-    )
+    return ParsedDocument(text=text, extraction_method="docx", confidence=confidence,
+                          page_count=1, layouts=["single"])
 
 
 # =========================================================
-# 8) IMAGE PARSER (.jpg, .png, .bmp, .tiff, etc.)
+# 7) IMAGE PARSER (optional OCR)
 # =========================================================
-def extract_text_from_image(image_path: str) -> ParsedDocument:
-    """
-    Extracts text from a resume image via Tesseract OCR.
-    Preprocessing: grayscale conversion + Otsu binarization.
-    Returns ParsedDocument with extraction_method="image_ocr".
-    """
-    from PIL import Image, ImageOps, ImageFilter
+def extract_text_from_image(image_path) -> ParsedDocument:
+    if not ocr_available():
+        return ParsedDocument(
+            text="", extraction_method="image_ocr_unavailable", confidence=0.0, page_count=1,
+            layouts=["empty"],
+            warnings=["image resumes need OCR: install the [ocr] extra and Tesseract"],
+        )
+    from PIL import Image, ImageFilter
 
-    img = Image.open(image_path)
-
+    img = Image.open(str(image_path))
     if img.mode != "L":
         img = img.convert("L")
-
-    # Upscale small images to give Tesseract better resolution
     w, h = img.size
     if w < 1200:
         scale = 1200 / w
         img = img.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
-
-    # Light sharpening improves character edges
     img = img.filter(ImageFilter.SHARPEN)
 
-    custom_config = r"--oem 3 --psm 6"
-    raw_text = pytesseract.image_to_string(img, lang="eng", config=custom_config)
-
-    text = clean_ocr_noise(raw_text)
-    text = clean_text(text)
+    raw_text = _tesseract().image_to_string(img, lang="eng", config="--oem 3 --psm 3")
+    text = clean_text(clean_ocr_noise(raw_text))
     _, confidence = assess_text_quality(text)
-
-    return ParsedDocument(
-        text=text,
-        extraction_method="image_ocr",
-        confidence=confidence,
-        page_count=1,
-    )
+    return ParsedDocument(text=text, extraction_method="image_ocr", confidence=confidence,
+                          page_count=1, layouts=["single"])
 
 
 # =========================================================
-# 9) UNIVERSAL ROUTER — dispatches by file extension
+# 8) PLAIN TEXT
+# =========================================================
+def extract_text_from_txt(path) -> ParsedDocument:
+    raw = Path(path).read_bytes()
+    try:
+        content = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        content = raw.decode("cp1252", errors="replace")
+    text = clean_text(content)
+    _, confidence = assess_text_quality(text)
+    return ParsedDocument(text=text, extraction_method="text", confidence=confidence,
+                          page_count=1, layouts=["single"])
+
+
+# =========================================================
+# 9) UNIVERSAL ROUTER - dispatches by file extension
 # =========================================================
 _EXTENSION_MAP = {
-    ".pdf":  extract_text_from_pdf,
+    ".pdf": extract_text_from_pdf,
     ".docx": extract_text_from_docx,
-    ".jpg":  extract_text_from_image,
+    ".txt": extract_text_from_txt,
+    ".md": extract_text_from_txt,
+    ".jpg": extract_text_from_image,
     ".jpeg": extract_text_from_image,
-    ".png":  extract_text_from_image,
-    ".bmp":  extract_text_from_image,
+    ".png": extract_text_from_image,
+    ".bmp": extract_text_from_image,
     ".tiff": extract_text_from_image,
-    ".tif":  extract_text_from_image,
+    ".tif": extract_text_from_image,
     ".webp": extract_text_from_image,
 }
 
 SUPPORTED_EXTENSIONS = set(_EXTENSION_MAP.keys())
 
 
-def extract_text(file_path: str) -> ParsedDocument:
-    """
-    Universal entry point. Routes to the correct parser based on extension.
-    Raises ValueError for unsupported file types.
-    """
+def extract_text(file_path) -> ParsedDocument:
+    """Universal entry point. Raises ValueError for unsupported file types."""
     ext = Path(file_path).suffix.lower()
     parser = _EXTENSION_MAP.get(ext)
     if parser is None:
         raise ValueError(
-            f"Unsupported file format '{ext}'. "
-            f"Supported: {sorted(SUPPORTED_EXTENSIONS)}"
+            f"Unsupported file format '{ext}'. Supported: {sorted(SUPPORTED_EXTENSIONS)}"
         )
     return parser(file_path)
