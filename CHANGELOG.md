@@ -30,6 +30,8 @@ brief (code review of `AI_powered_Resume_screening-` at commit `5fc9fa9`).
   with a reading packet, labelling guide and blank label sheets;
   `eval/golden.py` fits band thresholds on the labels (leave-one-out
   accuracy reported) and gates scoring changes against a saved baseline.
+  `python -m eval.golden import labels.xlsx` copies labels from the
+  labelling workbook (a Sheet with the jobs, resumes and dropdowns).
 - Bugs found by the synthetic evaluation, each with a regression test: ISO
   `2019-08` dates; a wrapped line such as "leadership." read as a section
   header; jobs at schools/colleges discarded as education; a sentence above

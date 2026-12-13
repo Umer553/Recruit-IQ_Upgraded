@@ -126,3 +126,30 @@ def test_build_never_overwrites_labels(tmp_path):
     _label(tmp_path, lambda r: ("low", "no"))
     golden.build(tmp_path)
     assert len(golden.load_labels(tmp_path)) == 30
+
+
+def test_import_labels_from_the_labelling_workbook(tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    golden.build(tmp_path)
+    wb = openpyxl.Workbook()
+    wb.active.title = "How to label"
+    ov = wb.create_sheet("Overall")
+    ov.append(["Pair", "Job", "Overall fit", "Interview?", "Notes"])
+    ov.append(["G01", "J1: ML", "strong", "yes", "clear fit"])
+    ov.append(["G02", "J1: ML", "Partial", "no", None])
+    rq = wb.create_sheet("Requirements")
+    rq.append(["Pair", "Job", "Requirement", "Kind", "Label", "Evidence (exact quote)", "Notes"])
+    rq.append(["G01", "J1", "Strong Python; PyTorch or TensorFlow", "must", "met",
+               "Built PyTorch models", None])
+    path = tmp_path / "labels.xlsx"
+    wb.save(path)
+
+    counts = golden.import_workbook(path, tmp_path)
+    assert counts == {"overall": 2, "requirements": 1}
+    labels = {r["pair_id"]: r for r in golden.load_labels(tmp_path)}
+    assert labels["G01"]["overall"] == "strong" and labels["G02"]["overall"] == "partial"
+    assert labels["G01"]["notes"] == "clear fit"
+    req = [r for r in csv.DictReader(open(tmp_path / "requirement_labels.csv", encoding="utf-8"))
+           if r["label"]]
+    assert req == [{"pair_id": "G01", "job_id": "J1", "requirement": "Strong Python; PyTorch or TensorFlow",
+                    "kind": "must", "label": "met", "evidence": "Built PyTorch models", "notes": ""}]

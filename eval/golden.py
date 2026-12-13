@@ -1,8 +1,9 @@
 """
 Golden set: 30 synthetic resume-JD pairs labelled by a human.
 
-    python -m eval.golden build      # (re)write the kit under eval/golden/
-    python -m eval.run --golden      # evaluate once labels.csv is filled in
+    python -m eval.golden build                 # (re)write the kit under eval/golden/
+    python -m eval.golden import labels.xlsx    # copy labels from the labelling workbook
+    python -m eval.run --write                  # evaluate once labels exist
 
 Labels live in eval/golden/labels.csv (overall fit per pair) and, optionally,
 eval/golden/requirement_labels.csv (one row per JD requirement line). Once
@@ -109,6 +110,51 @@ def load_labels(directory: Path = GOLDEN_DIR) -> list[dict]:
             rows.append({**r, "overall": overall,
                          "interview": (r.get("interview") or "").strip().lower()})
     return rows
+
+
+def _write(path: Path, fields: list[str], rows: list[dict]) -> None:
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def import_workbook(path, directory: Path = GOLDEN_DIR) -> dict:
+    """Copy labels from the labelling workbook (.xlsx, tabs 'Overall' and
+    'Requirements') into labels.csv and requirement_labels.csv. Only non-empty
+    cells overwrite; rows are matched by pair (and requirement text)."""
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path, read_only=True, data_only=True)
+
+    def rows(sheet: str) -> list[list]:
+        if sheet not in wb.sheetnames:
+            return []
+        return [["" if v is None else str(v).strip() for v in r]
+                for r in list(wb[sheet].iter_rows(values_only=True))[1:]]
+
+    counts = {"overall": 0, "requirements": 0}
+    overall = {r[0]: r for r in rows("Overall") if r and r[0]}
+    labels = _read(directory / "labels.csv")
+    for r in labels:
+        got = overall.get(r["pair_id"])
+        if got and got[2]:
+            r["overall"], r["interview"] = got[2].lower(), got[3].lower()
+            r["notes"] = got[4] if len(got) > 4 else ""
+            counts["overall"] += 1
+    _write(directory / "labels.csv", LABEL_FIELDS, labels)
+
+    req = {(r[0], r[2]): r for r in rows("Requirements") if r and r[0]}
+    req_rows = _read(directory / "requirement_labels.csv")
+    for r in req_rows:
+        got = req.get((r["pair_id"], r["requirement"]))
+        if got and len(got) > 4 and got[4]:
+            r["label"] = got[4].lower()
+            r["evidence"] = got[5] if len(got) > 5 else ""
+            r["notes"] = got[6] if len(got) > 6 else ""
+            counts["requirements"] += 1
+    _write(directory / "requirement_labels.csv", REQ_FIELDS, req_rows)
+    return counts
 
 
 # ---------------------------------------------------------------------------
@@ -275,5 +321,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["build"]:
         build()
         print(f"Golden kit written to {GOLDEN_DIR}")
+    elif sys.argv[1:2] == ["import"] and len(sys.argv) == 3:
+        print(json.dumps(import_workbook(sys.argv[2]), indent=2))
     else:
         print(json.dumps(evaluate(), indent=2))
