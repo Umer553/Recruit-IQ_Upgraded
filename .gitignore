@@ -1,0 +1,39 @@
+# Virtual environment
+.venv/
+
+# Cache (large embedding files)
+cache/
+
+# Temp uploads
+temp_uploads/
+
+# Output results
+outputs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Resume data (too large for GitHub)
+resumes/
+
+# Claude Code internals
+.claude/
+graphify-out/
+
+# Internal documents
+*.docx
+*.doc
+
+# Secrets / env
+.env
+.env.*
