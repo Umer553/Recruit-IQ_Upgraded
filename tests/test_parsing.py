@@ -6,10 +6,12 @@ import re
 from pathlib import Path
 
 import pytest
-
-import pdf_parser
-from experience_extractor import extract_work_experience
 from fixtures import builders
+
+from recruitiq import config
+from recruitiq.extraction.experience import extract_work_experience
+from recruitiq.parsing import clean_text, extract_text
+from recruitiq.parsing import pdf as pdf_parser
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 
@@ -72,7 +74,7 @@ def test_defect_02_clean_text_keeps_line_structure():
         "Education\n"
         "BSc Economics (cid:127) 2019\n"
     )
-    cleaned = pdf_parser.clean_text(raw)
+    cleaned = clean_text(raw)
     assert cleaned.splitlines() == [
         "Experience",
         "Senior Analyst, Foo Ltd Jan 2020 - Present",
@@ -84,7 +86,7 @@ def test_defect_02_clean_text_keeps_line_structure():
 
 
 def test_defect_02_title_case_headers_split_jobs(fixture_files, today):
-    parsed = pdf_parser.extract_text(fixture_files["docx"])
+    parsed = extract_text(fixture_files["docx"])
     exp = extract_work_experience(parsed.text, today=today)
     assert exp.blocks_found == builders.DOCX_EXPECTED["jobs"]
     assert exp.total_months == builders.DOCX_EXPECTED["months"]
@@ -94,20 +96,20 @@ def test_defect_02_title_case_headers_split_jobs(fixture_files, today):
 # Defect #3 - hardcoded Windows Tesseract / Poppler paths
 # ---------------------------------------------------------------------------
 def test_defect_03_no_hardcoded_windows_tool_paths():
-    source = (SRC / "pdf_parser.py").read_text(encoding="utf-8")
-    assert "Program Files" not in source
+    for path in SRC.rglob("*.py"):
+        assert "Program Files" not in path.read_text(encoding="utf-8"), path.name
 
 
 def test_defect_03_tool_paths_resolve_from_env_or_path(monkeypatch, tmp_path):
     fake = tmp_path / "tesseract-custom"
-    fake.write_text("")
+    fake.write_text("", encoding="utf-8")
     monkeypatch.setenv("RECRUITIQ_TESSERACT_CMD", str(fake))
-    assert pdf_parser.resolve_tesseract_cmd() == str(fake)
+    assert config.resolve_tesseract_cmd() == str(fake)
 
     monkeypatch.delenv("RECRUITIQ_TESSERACT_CMD")
     monkeypatch.setenv("PATH", str(tmp_path))  # nothing on PATH
-    assert pdf_parser.resolve_tesseract_cmd() is None
-    assert pdf_parser.ocr_available() is False
+    assert config.resolve_tesseract_cmd() is None
+    assert config.ocr_available() is False
 
 
 def test_ocr_unavailable_degrades_gracefully(monkeypatch, tmp_path):
@@ -117,7 +119,7 @@ def test_ocr_unavailable_degrades_gracefully(monkeypatch, tmp_path):
     from PIL import Image
 
     Image.new("L", (50, 50), 255).save(img)
-    parsed = pdf_parser.extract_text(img)
+    parsed = extract_text(img)
     assert parsed.text == ""
     assert parsed.confidence == 0.0
     assert parsed.extraction_method == "image_ocr_unavailable"
@@ -183,17 +185,16 @@ def test_timeline_layout_keeps_dates_with_titles(tmp_path, today):
 
 
 def test_plain_text_resumes_are_supported(fixture_files):
-    parsed = pdf_parser.extract_text(fixture_files["txt"])
+    parsed = extract_text(fixture_files["txt"])
     assert parsed.extraction_method == "text"
     assert "WORK EXPERIENCE" in parsed.text.splitlines()
 
 
-@pytest.mark.skipif(not pdf_parser.ocr_available(), reason="Tesseract not installed")
+@pytest.mark.skipif(not config.pdf_ocr_available(),
+                    reason="Tesseract/Poppler or the [ocr] extra not installed")
 def test_scanned_pdf_uses_ocr(tmp_path):
     """A PDF that is only an image goes through OCR (needs tesseract + pdftoppm)."""
     pdf2image = pytest.importorskip("pdf2image")
-    if not pdf_parser.resolve_poppler_path() and not pdf_parser.shutil.which("pdftoppm"):
-        pytest.skip("Poppler not installed")
     from reportlab.pdfgen import canvas
 
     text_pdf = builders.build_single_column_pdf(tmp_path / "src.pdf")

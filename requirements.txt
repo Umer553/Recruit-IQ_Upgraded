@@ -1,63 +1,7 @@
-# ============================================================
-# AI-Powered Resume Screening System
-# Requirements File — Complete & Verified
-# Install: pip install -r requirements.txt
-# ============================================================
-
-
-# ── PDF Parsing ──────────────────────────────────────────────
-pdfplumber                  # primary PDF text extraction
-pymupdf                     # fallback PDF parsing (fitz)
-pdf2image                   # converts PDF pages to images for OCR
-pytesseract                 # OCR wrapper for Tesseract
-
-# ── Word & Image Parsing ──────────────────────────────────────
-python-docx                 # Word (.docx) document text extraction
-Pillow                      # image loading for resume image OCR
-
-
-# ── NLP & Named Entity Recognition ───────────────────────────
-spacy                       # NER for name extraction (fallback layer)
-# After install run: python -m spacy download en_core_web_sm
-transformers>=4.40.0        # BERT-based NER (dslim/bert-base-NER) — primary name extractor
-
-
-# ── Embeddings & Semantic Similarity ─────────────────────────
-sentence-transformers       # MiniLM model for semantic scoring
-torch                       # required backend for sentence-transformers
-
-
-# ── Fuzzy Matching ────────────────────────────────────────────
-rapidfuzz                   # skill fuzzy matching (faster than fuzzywuzzy)
-
-
-# ── Date Parsing ─────────────────────────────────────────────
-python-dateutil             # robust multi-format date parser
-
-
-# ── Data Handling ─────────────────────────────────────────────
-pandas                      # DataFrame for results + CSV export
-numpy                       # numerical operations
-
-
-# ── Dashboard & Visualization ────────────────────────────────
-streamlit                   # dashboard UI
-plotly                      # radar charts, histograms, donut charts
-
-
-# ── HTTP (LLM domain detection fallback) ─────────────────────
-requests                    # Anthropic API call in domain_config.py
-
-# ── Environment variables ─────────────────────────────────────
-python-dotenv               # loads .env file into os.environ at startup
-
-
-# ── Standard Library (no install needed) ─────────────────────
-# os, re, json, csv, math, hashlib, pickle, pathlib,
-# datetime, dataclasses, concurrent.futures
-# These ship with Python — do NOT add them here
-
-
-# ── NOT needed (remove from old requirements) ─────────────────
-# nltk          — not used anywhere in current codebase
-# scikit-learn  — not used (rapidfuzz replaced sklearn cosine)
+# RecruitIQ is an installable package; dependencies live in pyproject.toml.
+#
+#   pip install -e .              # core: offline, small
+#   pip install -e ".[ocr]"       # + OCR for scanned PDFs and images
+#   pip install -e ".[semantic]"  # + embedding similarity (opt-in at run time)
+#   pip install -e ".[dev]"       # + tests and linting
+-e .

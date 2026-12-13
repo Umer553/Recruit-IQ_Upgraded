@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "upgrade/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install (core + dev only, no OCR / ML / network extras)
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests scripts
+      - name: Tests
+        run: python -m pytest -q
+      - name: CLI smoke test (offline)
+        shell: bash
+        run: |
+          recruitiq doctor
+          python - <<'EOF'
+          import sys
+          sys.path.insert(0, "tests")
+          from pathlib import Path
+          from fixtures import builders
+          d = Path("smoke"); builders.build_all(d / "resumes")
+          (d / "jd.txt").write_text(builders.JD_ACCOUNTANT, encoding="utf-8")
+          EOF
+          recruitiq screen --jd smoke/jd.txt --resumes smoke/resumes --out smoke/out --format json,csv,md --today 2026-12-15
+
+  ocr:
+    name: ubuntu / py3.12 / OCR extra
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Tesseract and Poppler
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
+      - name: Install with OCR extra
+        run: python -m pip install -e ".[dev,ocr]"
+      - name: Tests (OCR tests enabled)
+        run: python -m pytest -q -rs

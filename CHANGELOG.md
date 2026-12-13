@@ -12,6 +12,39 @@ brief (code review of `AI_powered_Resume_screening-` at commit `5fc9fa9`).
   carried over.
 - MIT `LICENSE` added (#18).
 
+### Phase 2 - installable `recruitiq` package
+- `pyproject.toml`: package `recruitiq` (Python 3.11-3.13). Core dependencies
+  are only `pdfplumber`, `python-docx` and `rapidfuzz`; extras `[ocr]`,
+  `[semantic]`, `[ner]`, `[llm]`, `[dev]`. `python-dateutil`, `pymupdf`,
+  `pandas`, `numpy`, `torch` and `requests` are no longer required.
+- Layout: `parsing/`, `extraction/`, `domains.py`, `requirements.py`,
+  `scoring.py`, `semantic.py`, `pipeline.py`, `export.py`, `audit.py`,
+  `config.py`, `cli.py` (see `CLAUDE.md`).
+- `config.Settings`: every network feature is an explicit flag, off by
+  default; importing the package loads no network or ML libraries (tested).
+- `requirements.py` (new): JD -> must-have / nice-to-have groups; "X or Y" is
+  one requirement either option satisfies; years as a range; human overrides
+  (`--must`, `--nice`, `--min-years`) recorded in the output.
+- Scoring: must-haves weigh 1.0 and nice-to-haves 0.5 (replaces the v1
+  core-skill boost); 3-5 reasons per candidate quote the resume line behind
+  each matched skill; unmatched requirements are "not found in the resume".
+- `audit.py` (new): run record with SHA-256 of the JD, resumes and outputs,
+  requirements as used, weights, thresholds, conventions, versions and
+  settings. Contains no names.
+- `export.py`: JSON (with notice and summary), CSV, Markdown report; blind
+  mode with a separate identity map.
+- CLI `recruitiq` with `screen`, `requirements`, `parse`, `doctor`; also
+  `python -m recruitiq`. The console never crashes on unencodable characters.
+- BERT NER kept as an opt-in research module (`extraction/ner.py`); the
+  original validation scripts are ported to `scripts/validate_ner.py`.
+- PDFs are opened through our own file handle so it always closes (Windows
+  file locking).
+- CI: GitHub Actions on `windows-latest` and `ubuntu-latest`, Python
+  3.11/3.12/3.13 (ruff, pytest, offline CLI smoke test), plus an Ubuntu job
+  with Tesseract and Poppler for the OCR tests.
+- README rewritten for Windows/macOS/Linux setup; `CLAUDE.md` updated;
+  `requirements.txt` now installs the package.
+
 ### Phase 1 - defects reproduced with failing tests, then fixed
 Every fix below has a test in `tests/` that failed before the change.
 

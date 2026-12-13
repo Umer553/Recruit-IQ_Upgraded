@@ -6,12 +6,12 @@ import importlib
 import os
 from pathlib import Path
 
-import pdf_parser
 from fixtures import builders
-from information_extractor import extract_skills
-from skill_matcher import extract_jd_skills, match_skills
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+from recruitiq.extraction.skills import extract_jd_skills, extract_skills, find_evidence, match_skills
+from recruitiq.parsing import pdf as pdf_parser
+
+SRC = Path(__file__).resolve().parent.parent / "src" / "recruitiq"
 
 
 # ---------------------------------------------------------------------------
@@ -79,17 +79,18 @@ def test_implied_matches_are_reported_separately():
 # ---------------------------------------------------------------------------
 def test_defect_16_import_does_not_create_cache_dir(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    import skill_matcher
+    import recruitiq.extraction.skills as skills_module
 
-    importlib.reload(skill_matcher)
+    importlib.reload(skills_module)
     assert os.listdir(tmp_path) == []
 
 
 def test_defect_16_no_pickle():
     import re
 
-    source = (SRC / "skill_matcher.py").read_text(encoding="utf-8")
-    assert not re.search(r"^\s*(?:import|from)\s+pickle|pickle\.(?:load|dump)", source, re.M)
+    for path in SRC.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        assert not re.search(r"^\s*(?:import|from)\s+pickle|pickle\.(?:load|dump)", source, re.M)
 
 
 def test_matching_works_without_sentence_transformers():
@@ -97,3 +98,9 @@ def test_matching_works_without_sentence_transformers():
     result = match_skills(["scikit learn", "docker"], {"scikit-learn", "kubernetes"})
     assert "scikit-learn" in result["matched_exact"] + result["matched_fuzzy"]
     assert result["missing_skills"] == ["kubernetes"]
+
+
+def test_evidence_is_the_resume_line_that_mentions_the_skill(fixture_files):
+    parsed = pdf_parser.extract_text_from_pdf(fixture_files["sidebar"])
+    assert find_evidence("taxation", parsed.text) == "- Managed monthly payroll and tax filings in SAP."
+    assert find_evidence("kubernetes", parsed.text) is None

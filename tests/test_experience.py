@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from datetime import date
 
-import pdf_parser
-from experience_extractor import (
+from fixtures import builders
+
+from recruitiq.extraction.experience import (
     extract_date_ranges,
-    extract_experience_section,
     extract_work_experience,
     parse_date,
 )
-from fixtures import builders
+from recruitiq.extraction.sections import extract_experience_section
+from recruitiq.parsing import pdf as pdf_parser
 
 
 # ---------------------------------------------------------------------------
