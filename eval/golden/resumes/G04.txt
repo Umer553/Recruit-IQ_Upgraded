@@ -1,0 +1,15 @@
+Omar Siddiqui
+omar.siddiqui@example.com | Islamabad
+
+EXPERIENCE
+Senior Software Engineer, Harbor Systems (Jan 2019 - Present)
+- Python and Go microservices; Docker everywhere, Kubernetes on GKE.
+- Owns the Postgres schema and SQL performance tuning.
+Software Engineer, Orchid Telecom (Jul 2016 - Dec 2018)
+- Java backend for billing.
+
+PROJECTS
+- Side project: fine-tuned a PyTorch image classifier for plant diseases.
+
+SKILLS
+Python, Go, Java, Docker, Kubernetes, SQL, PostgreSQL, Git

@@ -12,6 +12,35 @@ brief (code review of `AI_powered_Resume_screening-` at commit `5fc9fa9`).
   carried over.
 - MIT `LICENSE` added (#18).
 
+### Phase 3 - evaluation harness
+- `eval/` (run with `python -m eval.run`; `--write` regenerates
+  `eval/results.json`, `eval/results.md` and the README block; `--check`
+  verifies the committed numbers reproduce, and runs in CI).
+- `eval/synthetic.py`: seeded resumes with known ground truth across 6
+  layouts and 8 date formats, including formats never used while building the
+  parser. Development seeds 7 and 1013; held-out seed 2029 (600 resumes) is
+  reported. Result: total experience within +/-1 month for 100% of
+  month-precise resumes, 90.3% overall; year-only dates have a mean error of
+  5.4 months by nature; skills precision 79.6%.
+- `eval/benchmark.py`: Fit vs No Fit on the public HuggingFace datasets with
+  ROC-AUC, bootstrap CI and per-job precision@3, next to TF-IDF, job-ignoring
+  and job-only baselines, plus a train/test overlap report. Not run yet: the
+  data can't be downloaded from this environment and has no license to bundle.
+- `eval/golden/`: 30 synthetic resume-JD pairs (5 jobs, tech and non-tech)
+  with a reading packet, labelling guide and blank label sheets;
+  `eval/golden.py` fits band thresholds on the labels (leave-one-out
+  accuracy reported) and gates scoring changes against a saved baseline.
+- Bugs found by the synthetic evaluation, each with a regression test: ISO
+  `2019-08` dates; a wrapped line such as "leadership." read as a section
+  header; jobs at schools/colleges discarded as education; a sentence above
+  a date line taken as the job title; a short right-hand column not detected;
+  a full-width row split where its word gap met the gutter.
+- Bugs found while preparing the golden set, each with a test: company
+  descriptions turned into requirements ("logistics company" -> logistics);
+  "SAP or another ERP" split into two requirements; "BLS (ACLS preferred)"
+  made BLS nice-to-have.
+- `[eval]` extra (reportlab, scikit-learn, pyarrow).
+
 ### Phase 2 - installable `recruitiq` package
 - `pyproject.toml`: package `recruitiq` (Python 3.11-3.13). Core dependencies
   are only `pdfplumber`, `python-docx` and `rapidfuzz`; extras `[ocr]`,

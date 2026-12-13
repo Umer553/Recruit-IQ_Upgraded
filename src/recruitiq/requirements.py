@@ -5,7 +5,11 @@ Job description -> structured requirements.
   requirement that any option satisfies ("PyTorch or TensorFlow").
 * A requirement is nice-to-have when every mention of it sits under a
   nice-to-have header (Nice to have, Preferred, Bonus, Desirable) or on a line
-  marked "a plus" / "preferred" / "ideally"; otherwise it is a must-have.
+  marked "a plus" / "preferred" / "ideally"; otherwise it is a must-have. A
+  marker inside parentheses ("BLS (ACLS preferred)") applies only to the
+  skills inside those parentheses.
+* When the JD has requirement sections, only lines inside them count; the
+  company description and responsibilities don't create requirements.
 * Minimum years come from phrases with experience context, as a range:
   "3-5 years of experience" -> (3, 5). "Founded 25 years ago" is ignored.
 * Overrides (must/nice lists, minimum years) let a human correct the parse;
@@ -37,7 +41,11 @@ _NICE_INLINE = re.compile(
     r"advantageous|good to have)\b",
     re.IGNORECASE,
 )
-_ALTERNATIVE_GAP = re.compile(r"^\s*(?:,?\s*or|/|\|)\s*$", re.IGNORECASE)
+_ALTERNATIVE_GAP = re.compile(
+    r"^\s*(?:,?\s*(?:or|and/or)(?:\s+(?:another|other|any|similar|equivalent|an?))?|/|\|)\s*$",
+    re.IGNORECASE,
+)
+_PAREN = re.compile(r"\([^)]*\)")
 
 
 @dataclass
@@ -183,24 +191,34 @@ def _line_kinds(jd_text: str) -> list[tuple[str, str]]:
         if len(line.split()) <= 6 and OTHER_HEADER.match(line):
             section = "other"
             continue
-        kind = "nice" if (section == "nice" or _NICE_INLINE.search(line)) else section
+        outside_parens = _PAREN.sub(" ", line)
+        kind = "nice" if (section == "nice" or _NICE_INLINE.search(outside_parens)) else section
         out.append((line, kind))
     return out
 
 
-def _groups_in_line(line: str, extra_terms: set[str]) -> list[list[str]]:
+def _nice_spans(line: str) -> list[tuple[int, int]]:
+    return [m.span() for m in _PAREN.finditer(line) if _NICE_INLINE.search(m.group(0))]
+
+
+def _groups_with_spans(line: str, extra_terms: set[str]) -> list[tuple[list[str], int]]:
+    """Skill groups in a line ("X or Y" joined) with the start offset of each group."""
     mentions = find_skill_mentions(line, extra_terms)
-    groups: list[list[str]] = []
+    groups: list[tuple[list[str], int]] = []
     prev_end = None
     low = line.lower()
     for start, end, canonical in mentions:
         if groups and prev_end is not None and _ALTERNATIVE_GAP.match(low[prev_end:start]):
-            if canonical not in groups[-1]:
-                groups[-1].append(canonical)
+            if canonical not in groups[-1][0]:
+                groups[-1][0].append(canonical)
         else:
-            groups.append([canonical])
+            groups.append(([canonical], start))
         prev_end = end
     return groups
+
+
+def _groups_in_line(line: str, extra_terms: set[str]) -> list[list[str]]:
+    return [g for g, _ in _groups_with_spans(line, extra_terms)]
 
 
 def parse_requirements(
@@ -214,11 +232,15 @@ def parse_requirements(
     extra = extract_jd_terms(jd_text)
 
     found: dict[tuple[str, ...], SkillRequirement] = {}
-    for line, context in _line_kinds(jd_text):
-        if not line.strip():
+    lines = _line_kinds(jd_text)
+    has_sections = any(context in ("req", "nice") for _, context in lines)
+    for line, context in lines:
+        if not line.strip() or (has_sections and context == "other"):
             continue
-        kind = "nice" if context == "nice" else "must"
-        for options in _groups_in_line(line, extra):
+        nice_spans = _nice_spans(line)
+        for options, start in _groups_with_spans(line, extra):
+            in_nice_paren = any(a <= start < b for a, b in nice_spans)
+            kind = "nice" if context == "nice" or in_nice_paren else "must"
             key = tuple(sorted(options))
             source = BULLET_LINE.sub("", line).strip()
             if key in found:

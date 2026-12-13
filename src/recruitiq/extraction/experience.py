@@ -37,7 +37,8 @@ _MONTH = (
 )
 _PRESENT = r"(?:present|current(?:ly)?|now|ongoing|today|till\s+date|to\s+date|date)"
 _TOKEN = (
-    rf"(?:{_MONTH}\s*,?\s*(?:19|20)\d{{2}}"         # Aug 2022, Sept. 2019, March, 2020
+    r"(?:(?:19|20)\d{2}\s?[-/.]\s?(?:0[1-9]|1[0-2])(?!\d)"   # 2019-08, 2019/08
+    rf"|{_MONTH}\s*,?\s*(?:19|20)\d{{2}}"          # Aug 2022, Sept. 2019, March, 2020
     rf"|{_MONTH}\s*['’`]\s*\d{{2}}"                   # Aug'22
     r"|(?:0?[1-9]|1[0-2])\s*[/.-]\s*(?:19|20)\d{2}"    # 01/2020, 1.2020
     r"|(?:19|20)\d{2})"                                # 2020
@@ -72,6 +73,9 @@ def _parse_token(token: str, today: date) -> tuple[date, str] | None:
     m = re.fullmatch(r"([a-z]+)\.? ?((?:19|20)\d{2})", cleaned)
     if m and m.group(1)[:3] in MONTH_MAP:
         return date(int(m.group(2)), MONTH_MAP[m.group(1)[:3]], 1), "month"
+    m = re.fullmatch(r"((?:19|20)\d{2}) ?[/.-] ?(\d{2})", cleaned)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return date(int(m.group(1)), int(m.group(2)), 1), "month"
     m = re.fullmatch(r"(\d{1,2}) ?[/.-] ?((?:19|20)\d{2})", cleaned)
     if m and 1 <= int(m.group(1)) <= 12:
         return date(int(m.group(2)), int(m.group(1)), 1), "month"
@@ -237,12 +241,14 @@ TITLE_WORDS = {
     "clerk", "administrator", "supervisor", "technician", "therapist", "pharmacist",
     "writer", "editor", "producer", "agent", "planner", "buyer", "cashier", "driver",
     "operator", "founder", "partner", "president", "owner", "volunteer", "fellow",
-    "strategist", "marketer", "salesperson", "secretary", "receptionist",
+    "strategist", "marketer", "salesperson", "secretary", "receptionist", "generalist",
+    "practitioner", "attendant", "worker", "nanny", "caregiver", "mechanic", "electrician",
 }
 
+# Degree words only: employers can be schools, colleges and universities.
 _EDU_WORDS = re.compile(
-    r"\b(bsc|msc|ba|ma|bs|ms|mba|phd|bcom|mcom|llb|mbbs|bachelor|master|degree|diploma|"
-    r"university|college|school|gpa|cgpa|matric|intermediate|a-levels|o-levels)\b",
+    r"\b(bsc|msc|ba|ma|bs|ms|mba|phd|bcom|mcom|llb|mbbs|bachelor'?s?|master'?s?|degree|diploma|"
+    r"gpa|cgpa|matric|intermediate|a-levels|o-levels)\b",
     re.IGNORECASE,
 )
 _BULLET = re.compile(r"^\s*(?:[•●▪■►◆\-–—*·]|\d+[.)])\s")
@@ -276,6 +282,7 @@ class JobBlock:
     @property
     def title(self) -> str:
         t = DATE_RANGE_RE.sub("", " ".join(self.header))
+        t = re.sub(r"\(\s*\)|\[\s*\]", "", t)
         return re.sub(r"\s+", " ", t).strip(" ,|-–—")
 
 
@@ -294,6 +301,7 @@ def split_job_blocks(exp_text: str, today: date | None = None) -> list[JobBlock]
             while j > prev and d - j <= 2:
                 cand = lines[j].strip()
                 if (not cand or _BULLET.match(lines[j]) or len(cand) > 80
+                        or cand.endswith((".", ";")) or len(cand.split()) > 8
                         or find_date_ranges(cand, today) or header_kind(cand)):
                     break
                 start = j

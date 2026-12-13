@@ -1,0 +1,13 @@
+Ethan Brooks
+ethan.brooks@example.com | Austin, TX
+
+EDUCATION
+BS Economics, 2021 - 2025
+
+EXPERIENCE
+Analytics Intern, Summit Bank | May 2025 - Present
+- Wrote SQL queries and Tableau dashboards for branch performance.
+- Automated a monthly report with Python.
+
+SKILLS
+SQL, Tableau, Python, Excel

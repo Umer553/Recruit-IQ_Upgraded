@@ -25,16 +25,16 @@ from recruitiq.parsing.text import assess_text_quality, clean_ocr_noise, clean_t
 
 log = logging.getLogger(__name__)
 
+_DATE_TOKEN = (r"(?:(?:19|20)\d{2}[-/.](?:0[1-9]|1[0-2])|[A-Za-z]{3,9}\.?\s*['’`]?\s*\d{2,4}"
+               r"|\d{1,2}[/.]\d{2,4}|(?:19|20)\d{2})")
 _DATE_LIKE = re.compile(
-    r"^(?:[A-Za-z]{3,9}\.?\s*['’`]?\s*\d{2,4}|\d{1,2}/\d{2,4}|(?:19|20)\d{2})"
-    r"(?:\s*(?:-|–|—|to|until)\s*"
-    r"(?:[A-Za-z]{3,9}\.?\s*['’`]?\s*\d{2,4}|\d{1,2}/\d{2,4}|(?:19|20)\d{2}|present|current|now|date))?$",
+    rf"^{_DATE_TOKEN}(?:\s*(?:-|–|—|to|until)\s*(?:{_DATE_TOKEN}|present|current|now|date))?$",
     re.IGNORECASE,
 )
 
 MIN_GUTTER = 10.0          # points of empty space between columns
 MAX_CROSSING_SHARE = 0.12  # rows allowed to span the gutter (name line, contact line)
-MIN_SIDE_ROW_SHARE = 0.25  # each column needs text on at least this share of rows
+MIN_SIDE_ROW_SHARE = 0.15  # each column needs text on at least this share of rows
 MIN_SIDE_ROWS = 4
 
 
@@ -111,13 +111,21 @@ def _find_gutter(rows: list[dict], page_width: float) -> float | None:
     return best[1] if best else None
 
 
+def _spans(row: dict, gx: float) -> bool:
+    """A row spans the gutter when any word reaches into the gutter margin
+    (the same test used to find the gutter), e.g. a full-width contact line
+    whose word gap happens to fall on the gutter."""
+    half = MIN_GUTTER / 2
+    return any(w["x0"] - half < gx < w["x1"] + half for w in row["words"])
+
+
 def _side_segments(rows: list[dict], gx: float) -> tuple[list[list[dict]], list[list[dict]]]:
     left, right = [], []
     for r in rows:
+        if _spans(r, gx):
+            continue
         lw = [w for w in r["words"] if w["x1"] <= gx]
         rw = [w for w in r["words"] if w["x0"] >= gx]
-        if len(lw) + len(rw) != len(r["words"]):
-            continue  # row spans the gutter
         if lw:
             left.append(lw)
         if rw:
@@ -204,7 +212,7 @@ def page_lines(page) -> tuple[list[str], str, list[str]]:
         band.clear()
 
     for r in rows:
-        if any(w["x0"] < gx < w["x1"] for w in r["words"]):
+        if _spans(r, gx):
             flush()
             lines.append(_row_text(r["words"]))
         else:

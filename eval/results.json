@@ -1,0 +1,289 @@
+{
+  "recruitiq_version": "2.0.0.dev0",
+  "python": "3.13.18",
+  "platform": "Linux",
+  "synthetic": {
+    "held_out": {
+      "seed": 2029,
+      "n": 600,
+      "overall": {
+        "n": 600,
+        "parse_ok": 1.0,
+        "experience_exact": 0.885,
+        "experience_within_1m": 0.9033,
+        "experience_mae_months": 0.6533,
+        "jobs_count_correct": 1.0,
+        "job_dates_exact": 0.8861,
+        "section_found": 1.0,
+        "skills_precision": 0.7956,
+        "skills_recall": 1.0,
+        "skills_f1": 0.8862,
+        "name_correct": 1.0
+      },
+      "by_layout": {
+        "docx": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.89,
+          "experience_within_1m": 0.91,
+          "experience_mae_months": 0.85,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8821,
+          "section_found": 1.0,
+          "skills_precision": 0.763,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8656,
+          "name_correct": 1.0
+        },
+        "sidebar": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.88,
+          "experience_within_1m": 0.89,
+          "experience_mae_months": 0.52,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8835,
+          "section_found": 1.0,
+          "skills_precision": 0.8071,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8933,
+          "name_correct": 1.0
+        },
+        "single": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.88,
+          "experience_within_1m": 0.89,
+          "experience_mae_months": 0.86,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8951,
+          "section_found": 1.0,
+          "skills_precision": 0.7953,
+          "skills_recall": 1.0,
+          "skills_f1": 0.886,
+          "name_correct": 1.0
+        },
+        "timeline": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.88,
+          "experience_within_1m": 0.91,
+          "experience_mae_months": 0.51,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8831,
+          "section_found": 1.0,
+          "skills_precision": 0.8039,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8913,
+          "name_correct": 1.0
+        },
+        "two_column": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.89,
+          "experience_within_1m": 0.92,
+          "experience_mae_months": 0.61,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8795,
+          "section_found": 1.0,
+          "skills_precision": 0.8142,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8976,
+          "name_correct": 1.0
+        },
+        "txt": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.89,
+          "experience_within_1m": 0.9,
+          "experience_mae_months": 0.57,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8907,
+          "section_found": 1.0,
+          "skills_precision": 0.7924,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8842,
+          "name_correct": 1.0
+        }
+      },
+      "by_date_format": {
+        "apostrophe": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8019,
+          "skills_recall": 1.0,
+          "skills_f1": 0.89,
+          "name_correct": 1.0
+        },
+        "iso": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8003,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8891,
+          "name_correct": 1.0
+        },
+        "mm_yyyy": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.7889,
+          "skills_recall": 1.0,
+          "skills_f1": 0.882,
+          "name_correct": 1.0
+        },
+        "mon_dot": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8068,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8931,
+          "name_correct": 1.0
+        },
+        "mon_yyyy": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.7877,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8813,
+          "name_correct": 1.0
+        },
+        "mon_yyyy_current": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8024,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8904,
+          "name_correct": 1.0
+        },
+        "month_yyyy": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.7778,
+          "skills_recall": 1.0,
+          "skills_f1": 0.875,
+          "name_correct": 1.0
+        },
+        "year_only": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 0.0417,
+          "experience_within_1m": 0.1944,
+          "experience_mae_months": 5.4444,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.0462,
+          "section_found": 1.0,
+          "skills_precision": 0.8017,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8899,
+          "name_correct": 1.0
+        }
+      },
+      "top_false_positive_skills": {
+        "leadership": 457,
+        "swift": 98,
+        "data science": 98,
+        "logistics": 94,
+        "excel": 68,
+        "digital marketing": 65,
+        "talent acquisition": 53,
+        "machine learning": 33,
+        "audit": 20,
+        "taxation": 19
+      },
+      "non_year_only_failures": []
+    },
+    "dev": [
+      {
+        "seed": 7,
+        "n": 240,
+        "overall": {
+          "n": 240,
+          "parse_ok": 1.0,
+          "experience_exact": 0.8833,
+          "experience_within_1m": 0.9,
+          "experience_mae_months": 0.4792,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8765,
+          "section_found": 1.0,
+          "skills_precision": 0.7986,
+          "skills_recall": 1.0,
+          "skills_f1": 0.888,
+          "name_correct": 1.0
+        }
+      },
+      {
+        "seed": 1013,
+        "n": 240,
+        "overall": {
+          "n": 240,
+          "parse_ok": 1.0,
+          "experience_exact": 0.8792,
+          "experience_within_1m": 0.8958,
+          "experience_mae_months": 0.8625,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.874,
+          "section_found": 1.0,
+          "skills_precision": 0.7879,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8814,
+          "name_correct": 1.0
+        }
+      }
+    ],
+    "bugs_found_on_dev_seeds": [
+      "ISO dates (2019-08) were split into a year and a wrong month",
+      "a wrapped bullet ending in 'leadership.' was read as a section header",
+      "jobs at schools and colleges were discarded as education",
+      "a sentence above a date line was taken as the job title",
+      "a short right-hand column (5 lines) was not recognised as a column",
+      "a full-width contact line was split where its word gap met the gutter"
+    ]
+  },
+  "golden": {
+    "status": "unlabelled",
+    "pairs": 30
+  },
+  "benchmark": null
+}

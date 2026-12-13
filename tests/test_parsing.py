@@ -210,3 +210,45 @@ def test_scanned_pdf_uses_ocr(tmp_path):
     parsed = pdf_parser.extract_text_from_pdf(scanned)
     assert parsed.extraction_method == "ocr"
     assert "Northwind" in parsed.text
+
+
+def test_short_right_column_is_still_a_column(tmp_path, today):
+    """Found by the synthetic eval: a 5-line right column under a long left
+    column was below the 25%-of-rows threshold and got interleaved."""
+    from reportlab.pdfgen import canvas
+
+    path = tmp_path / "short_right.pdf"
+    c = canvas.Canvas(str(path), pagesize=(612, 792))
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(54, 732, "Nadia Khan")
+    c.setFont("Helvetica", 10)
+    c.drawString(54, 712, "nadia.khan@example.com | Manchester, UK | +44 7700 900123")
+    left = ["Experience", "Software Engineer", "Spark Media Group | Jun'24-Present",
+            "- Led a project built on Node.js, cutting turnaround", "time by 26 percent.",
+            "- Used Kubernetes and Java to deliver weekly", "results for the regional team.", "",
+            "Software Engineer", "Excel Logistics | Jul'22-Jul'24",
+            "- Owned Git for 34 accounts and reported monthly", "to leadership.", "",
+            "Software Engineer", "Harbor Systems | Nov'21-Jun'22",
+            "- Introduced Git practices and trained 20", "colleagues.",
+            "- Used Java and AWS to deliver weekly results", "for the regional team.", "",
+            "Projects", "Inventory tracker in Java", "Volunteer Git workshop series",
+            "Open source CLI for log parsing"]
+    right = ["Skills", "AWS, C#, Git, Java, Kubernetes", "Education", "BBA", "2017 - 2021"]
+    for col_x, lines in ((54, left), (330, right)):
+        y = 680
+        for text in lines:
+            if text:
+                c.drawString(col_x, y, text)
+            y -= 15
+    c.showPage()
+    c.save()
+
+    parsed = pdf_parser.extract_text_from_pdf(path)
+    assert parsed.layouts == ["columns"]
+    lines = _lines(parsed.text)
+    # a full-width row whose word gap happens to sit on the gutter stays whole
+    assert "nadia.khan@example.com | Manchester, UK | +44 7700 900123" in lines
+    i = lines.index("Spark Media Group | Jun'24-Present")
+    assert lines[i + 1] == "- Led a project built on Node.js, cutting turnaround"
+    exp = extract_work_experience(parsed.text, today=today)
+    assert exp.blocks_found == 3 and exp.total_months == 62  # Jun-Jul 2024 overlap merged

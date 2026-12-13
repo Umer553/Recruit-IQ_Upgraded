@@ -1,0 +1,13 @@
+Ayesha Malik
+ayesha.malik@example.com | Lahore
+
+EXPERIENCE
+Data Analyst, Northwind Retail | Feb 2023 - Present
+- Built Power BI dashboards used by 12 category managers.
+- Wrote SQL for weekly sales and margin analysis; advanced Excel models.
+- Ran A/B tests on promotions with Python (pandas, scipy).
+Junior Analyst, Northwind Retail | Aug 2021 - Jan 2023
+- Excel reporting and data cleaning.
+
+SKILLS
+SQL, Excel, Power BI, Python, pandas, statistics, communication

@@ -26,7 +26,7 @@ jobs:
       - name: Install (core + dev only, no OCR / ML / network extras)
         run: python -m pip install -e ".[dev]"
       - name: Lint
-        run: ruff check src tests scripts
+        run: ruff check src tests scripts eval
       - name: Tests
         run: python -m pytest -q
       - name: CLI smoke test (offline)
@@ -58,3 +58,17 @@ jobs:
         run: python -m pip install -e ".[dev,ocr]"
       - name: Tests (OCR tests enabled)
         run: python -m pytest -q -rs
+
+  eval:
+    name: ubuntu / py3.12 / published numbers reproduce
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install with eval extra
+        run: python -m pip install -e ".[dev,eval]"
+      - name: Re-run the evaluation and compare with eval/results.json
+        run: python -m eval.run --check

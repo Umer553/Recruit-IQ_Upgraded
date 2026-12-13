@@ -6,7 +6,7 @@ It runs on Windows, macOS and Linux, needs no API keys, and makes no network cal
 
 > **Decision support only.** Scores reflect the stated requirements and the text extracted from each resume. A human reviewer makes every hiring decision.
 
-**Status:** v2 in development (`2.0.0.dev0`). The parsing, experience and scoring defects found in the v1 review are fixed and covered by tests. **No accuracy numbers are published yet**; an evaluation harness with reproducible results is the next milestone, and decision-band thresholds are provisional until then.
+**Status:** v2 in development (`2.0.0.dev0`). The defects found in the v1 review are fixed and covered by tests. Extraction accuracy is measured on synthetic resumes with known ground truth (below). The public benchmark and the hand-labelled golden set are prepared but not yet run, and decision-band thresholds stay provisional until the golden set is labelled.
 
 ---
 
@@ -20,6 +20,27 @@ It runs on Windows, macOS and Linux, needs no API keys, and makes no network cal
 | Score | Must-haves weigh twice as much as nice-to-haves; experience is scored against the JD's minimum years. Weights of components that don't apply are redistributed. |
 | Explain | 3-5 reasons per candidate, quoting the resume line behind each matched skill. Unmatched requirements are reported as "not found in the resume", never as a skill the person lacks. |
 | Record | Every run writes an audit record: SHA-256 hashes of the JD, each resume and each output; requirements as used; weights; versions; settings. No names. |
+
+---
+
+## Measured accuracy
+
+<!-- eval:start -->
+| What | Result |
+|---|---|
+| Total experience within ±1 month, month-precise dates | 100.0% |
+| Total experience within ±1 month, all formats incl. year-only | 90.3% |
+| Year-only dates ("2019 - 2021"), mean error | 5.4 months |
+| Jobs recovered (count correct) | 100.0% |
+| Skills precision / recall | 79.6% / 100.0% |
+| Candidate name extracted | 100.0% |
+| Public benchmark (Fit vs No Fit) | **not run yet** (data must be downloaded locally; see `eval/benchmark.py`) |
+| Hand-labelled golden set | 30 pairs prepared, **awaiting human labels** |
+
+Synthetic results: 600 generated resumes (seed 2029, held out) across 6 layouts and 8 date formats. They are an **upper bound**: the generator and parser share an author, and real resumes are messier. Full tables and caveats: [`eval/results.md`](eval/results.md).
+<!-- eval:end -->
+
+Reproduce with `pip install -e ".[eval]"` and `python -m eval.run --check`.
 
 ---
 
@@ -54,6 +75,7 @@ The core install is small: `pdfplumber`, `python-docx`, `rapidfuzz`.
 | `pip install -e ".[ner]"` | spaCy names (local) and the BERT NER research layer | Only with `--bert-ner` |
 | `pip install -e ".[llm]"` | Anthropic API fallback for unknown job domains | Only with `--llm-domain` |
 | `pip install -e ".[dev]"` | pytest, reportlab, ruff | No |
+| `pip install -e ".[eval]"` | Evaluation harness (reportlab, scikit-learn, pyarrow) | No |
 
 ### OCR tools (only for scanned resumes)
 
@@ -163,7 +185,8 @@ The original RecruitIQ introduced a 4-window cascade over `dslim/bert-base-NER` 
 
 ## Limitations
 
-- No published accuracy yet (see Status).
+- Accuracy is measured on synthetic resumes only so far; real-world accuracy will be lower (see Measured accuracy).
+- Skills mentioned only in company names, degree titles or job titles count as found (e.g. "Excel Logistics" -> Excel).
 - Skill extraction is vocabulary- and pattern-based. Uncommon tools are picked up from the JD's requirement lines, but synonyms that share no words ("bookkeeping" vs "ledger maintenance") are only matched with `--semantic`.
 - Experience comes only from dated entries. Undated roles are not counted.
 - Column detection handles two columns per page; three-column layouts are read as two.

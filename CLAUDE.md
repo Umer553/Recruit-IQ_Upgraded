@@ -18,6 +18,8 @@ recruitiq screen --jd jd.txt --resumes ./resumes --out ./results --today 2026-12
 recruitiq requirements --jd jd.txt
 recruitiq parse resume.pdf
 recruitiq doctor
+python -m eval.run                 # evaluation (needs ".[eval]"); --write to publish, --check to verify
+python -m eval.golden build        # rebuild the golden kit (never overwrites labels)
 ```
 
 ## Layout
@@ -40,6 +42,8 @@ src/recruitiq/
   cli.py
 tests/             pytest; fixtures generated at test time (tests/fixtures/builders.py)
 scripts/validate_ner.py   opt-in research comparison of name extraction layers
+eval/              synthetic.py (ground-truth generator), extraction.py, benchmark.py (public
+                   data, local only), golden.py + golden/ (hand labels), run.py, results.md
 ```
 
 ## Rules
@@ -52,5 +56,9 @@ scripts/validate_ner.py   opt-in research comparison of name extraction layers
 - Never commit real resumes. Fixtures must be synthetic.
 - Report unmatched requirements as "not found in the resume". Don't infer
   protected characteristics; don't score employment gaps.
-- Decision bands are provisional until the evaluation harness sets them.
+- Decision bands are provisional until the golden-set labels set them.
+- Evaluation hygiene: debug on synthetic seeds 7 and 1013 only; seed 2029 is
+  the held-out set for reporting. Never tune thresholds on the public
+  benchmark. Regenerate published numbers with `python -m eval.run --write`
+  and never edit `eval/results.*` or the README eval block by hand.
 - Keep `CHANGELOG.md` current.

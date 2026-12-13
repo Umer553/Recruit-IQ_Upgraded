@@ -129,3 +129,51 @@ def test_role_is_read_from_the_job_header_not_the_bullets(today):
     exp = extract_work_experience(text, today=today)
     assert "data_scientist" not in exp.role_experience
     assert "software_engineer" not in exp.role_experience
+
+
+# ---------------------------------------------------------------------------
+# Found by the Phase 3 synthetic evaluation
+# ---------------------------------------------------------------------------
+def test_iso_year_month_dates(today):
+    ranges = extract_date_ranges(["Analyst 2019-08 - 2021-03", "Lead 2021-04 – Present"], today=today)
+    assert ranges == [(date(2019, 8, 1), date(2021, 3, 1)), (date(2021, 4, 1), date(2026, 12, 1))]
+
+
+def test_year_ranges_are_not_read_as_iso(today):
+    assert extract_date_ranges(["Analyst 2010-2012"], today=today) == [(date(2010, 7, 1), date(2012, 6, 1))]
+
+
+def test_wrapped_line_that_matches_a_header_word_does_not_end_the_section(today):
+    text = (
+        "EXPERIENCE\n"
+        "Analyst, Foo Ltd Jan 2020 - Dec 2021\n"
+        "- Owned SEO for 26 accounts and reported monthly to\n"
+        "leadership.\n"
+        "Analyst, Bar Ltd Jan 2018 - Dec 2019\n"
+        "- Built reports\n"
+    )
+    exp = extract_work_experience(text, today=today)
+    assert exp.blocks_found == 2 and exp.total_months == 48
+
+
+def test_jobs_at_schools_and_colleges_are_kept(today):
+    text = (
+        "EMPLOYMENT HISTORY\n"
+        "HR Generalist - Lakeside School (Sep 2019 — Dec 2021)\n"
+        "Supported hiring for 40 teachers.\n"
+        "Lecturer, Beacon College, Jan 2016 - Aug 2019\n"
+    )
+    exp = extract_work_experience(text, today=today)
+    assert exp.blocks_found == 2 and exp.total_months == 28 + 44
+
+
+def test_a_sentence_above_the_dates_is_not_taken_as_the_job_title(today):
+    text = (
+        "EXPERIENCE\n"
+        "Recruiter - Summit Bank (Aug 2024 — Current)\n"
+        "Introduced onboarding practices and trained 21 colleagues.\n"
+        "Acme Ltd (Jan 2022 — Jul 2024)\n"
+        "Screened applicants.\n"
+    )
+    exp = extract_work_experience(text, today=today)
+    assert [j["title"] for j in exp.jobs] == ["Recruiter - Summit Bank", "Acme Ltd"]

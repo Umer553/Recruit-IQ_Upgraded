@@ -32,8 +32,13 @@ _HEADER_STRIP = re.compile(r"^[\s•●▪■►◆\-–—*#]+|[\s:|\-–—]+$
 def header_kind(line: str) -> str | None:
     """'experience', 'other' or None. A sentence that merely mentions
     'experience' or a bullet mentioning 'skills' is never a header."""
-    clean = _HEADER_STRIP.sub("", line).strip().lower().replace("&", "and")
-    if not clean or len(clean) > 40 or len(clean.split()) > 4 or re.search(r"\d", clean):
+    raw = _HEADER_STRIP.sub("", line).strip()
+    # wrapped sentence fragments ("leadership.") are not headers: headers don't
+    # start lowercase or end with sentence punctuation
+    if not raw or raw[0].islower() or raw.endswith((".", ",", ";")):
+        return None
+    clean = raw.lower().replace("&", "and")
+    if len(clean) > 40 or len(clean.split()) > 4 or re.search(r"\d", clean):
         return None
     best_exp = max(fuzz.ratio(clean, h) for h in EXPERIENCE_HEADERS)
     best_stop = max(fuzz.ratio(clean, h) for h in STOP_HEADERS)
