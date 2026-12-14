@@ -28,7 +28,9 @@ def _redactor(r: CandidateResult):
     if r.name and r.name_source != "failed":
         secrets += [p for p in r.name.split() if len(p) > 2]
     secrets.append(Path(r.file).stem)
-    pattern = re.compile("|".join(re.escape(s) for s in sorted(set(secrets), key=len, reverse=True)),
+    # whole words only: a short name token must not match inside other words ("Ali" in "quality")
+    alternatives = "|".join(re.escape(s) for s in sorted(set(secrets), key=len, reverse=True))
+    pattern = re.compile(rf"(?<![A-Za-z0-9])(?:{alternatives})(?![A-Za-z0-9])",
                          re.IGNORECASE) if secrets else None
 
     def redact(value):

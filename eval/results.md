@@ -58,6 +58,7 @@ Two development seeds were used to find bugs; the held-out seed was generated an
 - a sentence above a date line was taken as the job title
 - a short right-hand column (5 lines) was not recognised as a column
 - a full-width contact line was split where its word gap met the gutter
+- skill: a fuzzy quote check matched the quote's words in any order, so a planted word could pair with a similar word elsewhere in the line
 
 | Set | Seed | n | Exp. within ±1 mo | Jobs correct | Skills precision |
 |---|---|---|---|---|---|
@@ -124,7 +125,27 @@ Fitted thresholds do not beat the current ones out of sample (leave-one-out 50.0
 | G29 | J5 | low | 0.372 | low | yes |
 | G30 | J5 | low | 0.357 | low | yes |
 
-## 4. Decision bands
+## 4. Agent Skill scripts
+
+The scripts in `skills/recruitiq-resume-screener/` run as subprocesses, as an agent runs them, in blind mode, on the same held-out synthetic set (600 resumes, seed 2029). Source: `eval/skill.py`.
+
+| What | Result |
+|---|---|
+| Same text and months as the library | 100.0% |
+| Experience within ±1 month, month-precise dates | 100.0% |
+| Experience within ±1 month, all formats | 90.3% |
+| Blind mode: name / email / city hidden | 100.0% / 100.0% / 100.0% |
+| Name detected for the identity map | 100.0% |
+| Genuine quotes accepted | 100.0% |
+| Genuine quotes with a typo accepted (fuzzy) | 100.0% |
+| Altered quotes (one word replaced) rejected | 100.0% |
+| Quotes borrowed from another resume rejected | 100.0% |
+
+600 quotes of each kind. Not measured: the agent's own requirement drafting and labelling (that needs an independent human labeller) and the skill's band rule (the golden labels were derived with the same rule, so agreement would be circular). The generator and the scripts share an author, so these are upper bounds for real resumes; resumes whose header places don't look like "City, Country", or whose name isn't in the first lines, are redacted less reliably.
+
+History: the first held-out run of the quote checks rejected 99.8% of altered and borrowed quotes. The fix (match quote words in order) and a tighter definition of a borrowed quote were worked out on dev seeds 7 and 1013 only; this table is the rerun. The held-out set has therefore been seen twice for this measurement.
+
+## 5. Decision bands
 
 Bands are Strong (>= 0.60), Partial (>= 0.42) and Low, carried over from v1. They are only ever set from golden-set labels (thresholds fitted on the labels, accuracy reported leave-one-out), never from the public benchmark.
  On the current labels, fitted thresholds did not generalise better than these, so they stay; they remain **provisional** until the labels have had a human review.

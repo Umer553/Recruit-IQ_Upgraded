@@ -278,7 +278,8 @@
       "jobs at schools and colleges were discarded as education",
       "a sentence above a date line was taken as the job title",
       "a short right-hand column (5 lines) was not recognised as a column",
-      "a full-width contact line was split where its word gap met the gutter"
+      "a full-width contact line was split where its word gap met the gutter",
+      "skill: a fuzzy quote check matched the quote's words in any order, so a planted word could pair with a similar word elsewhere in the line"
     ]
   },
   "golden": {
@@ -499,6 +500,24 @@
         "label": "low",
         "band": "low"
       }
+    }
+  },
+  "skill": {
+    "n": 600,
+    "seed": 2029,
+    "experience_within_1m_month_precise": 1.0,
+    "experience_within_1m_all": 0.9033,
+    "same_text_and_months_as_library": 1.0,
+    "blind_name_hidden": 1.0,
+    "blind_email_hidden": 1.0,
+    "blind_city_hidden": 1.0,
+    "name_detected_for_identity_map": 1.0,
+    "quotes": {
+      "genuine_accepted": 1.0,
+      "typo_accepted": 1.0,
+      "altered_rejected": 1.0,
+      "borrowed_rejected": 1.0,
+      "per_kind": 600
     }
   },
   "benchmark": null

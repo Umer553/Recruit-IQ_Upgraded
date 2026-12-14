@@ -20,6 +20,8 @@ recruitiq parse resume.pdf
 recruitiq doctor
 python -m eval.run                 # evaluation (needs ".[eval]"); --write to publish, --check to verify
 python -m eval.golden build        # rebuild the golden kit (never overwrites labels)
+python tools/build_skill.py        # Agent Skill: sync shared code, scan, validate, zip (--check in CI)
+python tools/skill_smoke.py        # run each skill script alone; works on Python 3.8
 ```
 
 ## Layout
@@ -40,10 +42,15 @@ src/recruitiq/
   export.py        JSON / CSV / Markdown, blind mode + identity map
   audit.py         run record (hashes, requirements, weights, versions, settings)
   cli.py
+skills/recruitiq-resume-screener/   the Agent Skill: SKILL.md, references/, scripts/ (7 standalone
+                   scripts, stdlib + optional pdfplumber/pypdf, Python 3.8+), LICENSE.txt (synced)
+tools/             build_skill.py (sync/scan/validate/zip), skill_shared/ (code injected into the
+                   scripts between "# --- BEGIN shared: X ---" markers), skill_smoke.py
 tests/             pytest; fixtures generated at test time (tests/fixtures/builders.py)
 scripts/validate_ner.py   opt-in research comparison of name extraction layers
 eval/              synthetic.py (ground-truth generator), extraction.py, benchmark.py (public
-                   data, local only), golden.py + golden/ (hand labels), run.py, results.md
+                   data, local only), golden.py + golden/ (hand labels), skill.py (skill
+                   scripts), run.py, results.md
 ```
 
 ## Rules
@@ -61,4 +68,10 @@ eval/              synthetic.py (ground-truth generator), extraction.py, benchma
   the held-out set for reporting. Never tune thresholds on the public
   benchmark. Regenerate published numbers with `python -m eval.run --write`
   and never edit `eval/results.*` or the README eval block by hand.
+- Skill scripts: never import `recruitiq` or each other; edit shared code in
+  `tools/skill_shared/` and run `python tools/build_skill.py`, never inside the
+  BEGIN/END shared blocks. No network, no environment variables, no file writes
+  (print JSON to stdout), Python 3.8 syntax, <= 20 KB each. Keep the skill text
+  free of phrases the prompt-injection scan rejects. SKILL.md frontmatter takes
+  only spec fields (the validator rejects Agensi's summary/tags/keywords/etc.).
 - Keep `CHANGELOG.md` current.

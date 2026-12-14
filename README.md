@@ -6,7 +6,7 @@ It runs on Windows, macOS and Linux, needs no API keys, and makes no network cal
 
 > **Decision support only.** Scores reflect the stated requirements and the text extracted from each resume. A human reviewer makes every hiring decision.
 
-**Status:** v2 in development (`2.0.0.dev0`). The defects found in the v1 review are fixed and covered by tests. Extraction accuracy is measured on synthetic resumes with known ground truth, and ranking quality on a 30-pair golden set (AI-labelled for now; human review pending). The public benchmark is prepared but not yet run, and decision-band thresholds stay provisional.
+**Status:** v2 in development (`2.0.0.dev0`). The defects found in the v1 review are fixed and covered by tests. Extraction accuracy is measured on synthetic resumes with known ground truth, and ranking quality on a 30-pair golden set (AI-labelled for now; human review pending). The public benchmark is prepared but not yet run, and decision-band thresholds stay provisional. RecruitIQ also ships as an [Agent Skill](#agent-skill) for Claude Code and other agents.
 
 ---
 
@@ -34,6 +34,8 @@ It runs on Windows, macOS and Linux, needs no API keys, and makes no network cal
 | Jobs recovered (count correct) | 100.0% |
 | Skills precision / recall | 79.6% / 100.0% |
 | Candidate name extracted | 100.0% |
+| Skill scripts: genuine quotes accepted / altered or borrowed rejected | 100.0% / 100.0% |
+| Skill blind mode: name, email and city hidden | 100.0% |
 | Public benchmark (Fit vs No Fit) | **not run yet** (data must be downloaded locally; see `eval/benchmark.py`) |
 | Golden set (30 labelled pairs) | 30 pairs: AUC fit-vs-low 0.810, band agreement 66.7% (**AI-labelled; human review pending**) |
 
@@ -183,13 +185,36 @@ The original RecruitIQ introduced a 4-window cascade over `dslim/bert-base-NER` 
 
 ---
 
+## Agent Skill
+
+`skills/recruitiq-resume-screener/` packages the screening workflow as an [Agent Skill](https://agentskills.io): a `SKILL.md` that an agent (Claude Code or another skills-compatible agent) follows, plus seven standalone Python scripts. The agent does the judgement; the scripts do everything that must be exact or checkable.
+
+| Step | Who | What |
+|---|---|---|
+| Parse | `parse_resumes.py` | Same layout-aware PDF reading as the library (pdfplumber, else pypdf, else `pdftotext`), DOCX with the standard library (tables, merged cells, text boxes), OCR only if Tesseract is installed. Never truncates. Flags hidden white/tiny text and text addressed to AI screeners. |
+| Blind mode (default) | `redact.py` | Hides names, emails, phones, links, header locations and personal-detail lines (date of birth, gender, nationality, religion, ID numbers...). The ID-to-identity map is printed separately. |
+| Requirements | agent + user | The agent drafts must-haves, nice-to-haves, a years range and deal-breakers; the user confirms them before anything is scored. |
+| Labels | agent | Met / partial / not found per requirement, each met or partial with an exact quote. |
+| Verify | `verify_evidence.py` | Every quote is checked against the resume text (normalised exact match, else a >= 90% match containing all the quote's words in order). Unsupported quotes, or quotes found only in hidden text, become "not found in the resume". |
+| Experience | `experience.py` | Same date arithmetic as the library; the agent picks which jobs are relevant, the script counts the months. Gaps are not computed. |
+| Score | `score.py` | Must-haves 80%, nice-to-haves 20%; strong / partial / low bands; deal-breakers cap the result; experience above the maximum is never penalised. JSON, CSV or Markdown. |
+| Fairness (optional) | `fairness_audit.py` | Four-fifths rule and Fisher exact test on self-reported groups the user supplies. Not a NYC LL144 bias audit. |
+| Audit | `audit_record.py` | Hashes of every input and output, requirements, rules, versions, settings, timestamp; no names or file names. |
+
+The scripts need only Python 3.8+ (pdfplumber or pypdf is optional for PDFs), read only the files passed to them, print JSON to stdout, make no network calls and read no environment variables. Each is a single self-contained file under 20 KB; shared helpers live in `tools/skill_shared/` and are copied into each script by `tools/build_skill.py`, which also runs a local version of Agensi's 8-check security scan, validates the skill against the Agent Skills spec with `skills-ref`, and builds `dist/recruitiq-resume-screener.zip`.
+
+Install it in Claude Code by copying the folder into `.claude/skills/` (project) or `~/.claude/skills/` (personal), then ask Claude to screen a folder of resumes against a job description. Measured accuracy of the scripts is in section 4 of [`eval/results.md`](eval/results.md); the agent's own labelling is not measured yet (that needs an independent human labeller).
+
+---
+
 ## Limitations
 
 - Accuracy is measured on synthetic resumes only so far; real-world accuracy will be lower (see Measured accuracy).
 - Matching is lexical. On the golden set it under-scores strong candidates who use other words ("Basic Life Support",
   "talent acquisition", "Workday") and over-scores adjacent roles with long experience (an audit associate or a
   recruiter applying for an accountant or HR generalist job), because experience weighs heavily and qualifications
-  such as "ACCA qualified" or "RN registration" are not modelled. The agent skill is designed to close this gap.
+  such as "ACCA qualified" or "RN registration" are not modelled. In the agent skill the agent judges synonyms and
+  qualifications instead, with every verdict tied to a verified quote, but that judgement is not measured yet.
 - Skills mentioned only in company names, degree titles or job titles count as found (e.g. "Excel Logistics" -> Excel).
 - Skill extraction is vocabulary- and pattern-based. Uncommon tools are picked up from the JD's requirement lines, but synonyms that share no words ("bookkeeping" vs "ledger maintenance") are only matched with `--semantic`.
 - Experience comes only from dated entries. Undated roles are not counted.
@@ -204,10 +229,12 @@ The original RecruitIQ introduced a 4-window cascade over `dslim/bert-base-NER` 
 ```bash
 pip install -e ".[dev]"
 python -m pytest -q
-ruff check src tests scripts
+ruff check src tests scripts eval skills tools
+python tools/build_skill.py          # sync shared code, scan, validate, build the skill zip
+python tools/skill_smoke.py          # run every skill script alone (works on Python 3.8)
 ```
 
-CI runs on Windows and Ubuntu with Python 3.11-3.13, plus an Ubuntu job with Tesseract and Poppler for the OCR tests. See `CHANGELOG.md` for what changed from v1.
+CI runs on Windows and Ubuntu with Python 3.11-3.13, the skill scripts on Python 3.8 (Windows and Ubuntu), an Ubuntu job with Tesseract and Poppler for the OCR tests, a job that checks the published evaluation numbers reproduce, and a job that builds the skill zip. See `CHANGELOG.md` for what changed from v1.
 
 ---
 

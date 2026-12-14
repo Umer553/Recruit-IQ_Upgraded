@@ -12,6 +12,44 @@ brief (code review of `AI_powered_Resume_screening-` at commit `5fc9fa9`).
   carried over.
 - MIT `LICENSE` added (#18).
 
+### Phase 4 - Agent Skill (`skills/recruitiq-resume-screener/`)
+- `SKILL.md` (spec frontmatter only; `agentskills validate` passes) with an
+  11-step workflow: inputs, parse, blind-mode redaction, requirements the user
+  confirms, quoted labels, quote verification, experience, scoring, optional
+  fairness check, audit record, report. References: requirements and labels
+  schemas, scoring rules, compliance notes (EU AI Act with the Digital Omnibus
+  date of 2 December 2027, NYC Local Law 144, Illinois HB 3773, Colorado
+  SB 26-189 from 1 January 2027) with a candidate-notice template, and a worked
+  example from a real run.
+- Seven standalone scripts (Python 3.8+, standard library plus optional
+  pdfplumber/pypdf; no network, no environment variables, JSON to stdout):
+  `parse_resumes.py` (same text as the library on every fixture and synthetic
+  resume; stdlib DOCX reader that also reads text boxes; flags hidden
+  white/tiny PDF text and text addressed to AI screeners), `redact.py`,
+  `verify_evidence.py`, `experience.py` (same months as the library),
+  `score.py`, `fairness_audit.py`, `audit_record.py`.
+- `tools/build_skill.py`: injects `tools/skill_shared/` into each script,
+  enforces <= 20 KB and stdlib-only imports, runs a local model of Agensi's 8
+  security checks (0 fails; 2 justified warnings for `subprocess` and the OCR
+  temp folder), validates with skills-ref, builds a deterministic zip. CI runs
+  it with `--check`, runs the scripts on Python 3.8 (Windows and Ubuntu), and
+  uploads the zip.
+- `eval/skill.py` (section 4 of `eval/results.md`): on the held-out synthetic
+  set the scripts match the library on 100% of resumes, hide name, email and
+  city in blind mode for 100%, accept 100% of genuine quotes (and of genuine
+  quotes with a typo) and reject 100% of altered and borrowed quotes. The first
+  held-out run rejected 99.8%; the fix was developed on the dev seeds.
+- Bugs found and fixed with a failing test first: a fuzzy quote match let a
+  substituted word through (`Java` for `Python`, `80` for `18`), then matched
+  words out of order (found on dev seed 7); the library's blind mode redacted
+  name tokens inside other words ("Ali" in "quality").
+- `.gitattributes`: LF line endings for the skill files on every OS (added
+  below the existing `* text=auto` rule). `skills-ref` added to the `dev` extra.
+- Finding: `skills-ref` 0.1.1 installs the command as `agentskills`, not
+  `skills-ref`, and rejects any top-level frontmatter field outside the spec,
+  so Agensi listing fields (summary, tags, keywords, use_cases, version) go in
+  the listing, not in `SKILL.md`.
+
 ### Phase 3 - evaluation harness
 - `eval/` (run with `python -m eval.run`; `--write` regenerates
   `eval/results.json`, `eval/results.md` and the README block; `--check`

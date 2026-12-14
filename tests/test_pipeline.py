@@ -177,3 +177,17 @@ def test_defect_18_no_hardcoded_local_paths():
 
 def test_defect_18_license_present():
     assert (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
+
+
+def test_blind_redaction_matches_whole_words_only():
+    """A short name token must not be redacted inside other words ("Ali" in "quality")."""
+    from dataclasses import fields
+
+    from recruitiq.export import _redactor
+    from recruitiq.pipeline import CandidateResult
+
+    values = {f.name: None for f in fields(CandidateResult)}
+    values.update(name="Ali Khan", name_source="layout_title", file="cv.pdf")
+    redact = _redactor(CandidateResult(**values))
+    assert redact("Ali Khan led quality audits; Ali's team") == \
+        "[redacted] [redacted] led quality audits; [redacted]'s team"

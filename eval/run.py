@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-from eval import extraction, golden
+from eval import extraction, golden, skill
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_JSON = ROOT / "eval" / "results.json"
@@ -36,6 +36,8 @@ BUGS_FOUND_ON_DEV_SEEDS = [
     "a sentence above a date line was taken as the job title",
     "a short right-hand column (5 lines) was not recognised as a column",
     "a full-width contact line was split where its word gap met the gutter",
+    "skill: a fuzzy quote check matched the quote's words in any order, so a planted word could pair "
+    "with a similar word elsewhere in the line",
 ]
 
 
@@ -67,6 +69,7 @@ def run_all(benchmark_paths: list[str], learned: bool = True) -> dict:
             "bugs_found_on_dev_seeds": BUGS_FOUND_ON_DEV_SEEDS,
         },
         "golden": golden.evaluate(),
+        "skill": skill.run(**HELD_OUT),
         "benchmark": None,
     }
     if benchmark_paths:
@@ -111,6 +114,11 @@ def readme_block(r: dict) -> str:
         f"| Jobs recovered (count correct) | {_pct(o['jobs_count_correct'])} |",
         f"| Skills precision / recall | {_pct(o['skills_precision'])} / {_pct(o['skills_recall'])} |",
         f"| Candidate name extracted | {_pct(o['name_correct'])} |",
+        f"| Skill scripts: genuine quotes accepted / altered or borrowed rejected | "
+        f"{_pct(r['skill']['quotes']['genuine_accepted'])} / "
+        f"{_pct(min(r['skill']['quotes']['altered_rejected'], r['skill']['quotes']['borrowed_rejected']))} |",
+        f"| Skill blind mode: name, email and city hidden | "
+        f"{_pct(min(r['skill'][k] for k in ('blind_name_hidden', 'blind_email_hidden', 'blind_city_hidden')))} |",
         f"| Public benchmark (Fit vs No Fit) | {bench_line} |",
         f"| Golden set (30 labelled pairs) | {golden_line} |",
         "",
@@ -259,7 +267,33 @@ def results_markdown(r: dict) -> str:
             L.append(f"| {pid} | {v['job']} | {v['label']} | {v['score']:.3f} | {v['band']} | "
                      f"{'yes' if v['label'] == v['band'] else '**no**'} |")
         L.append("")
-    L += ["## 4. Decision bands", "",
+    k = r["skill"]
+    q = k["quotes"]
+    L += ["## 4. Agent Skill scripts", "",
+          f"The scripts in `skills/recruitiq-resume-screener/` run as subprocesses, as an agent runs them, in "
+          f"blind mode, on the same held-out synthetic set ({k['n']} resumes, seed {k['seed']}). Source: "
+          "`eval/skill.py`.", "",
+          "| What | Result |", "|---|---|",
+          f"| Same text and months as the library | {_pct(k['same_text_and_months_as_library'])} |",
+          f"| Experience within ±1 month, month-precise dates | {_pct(k['experience_within_1m_month_precise'])} |",
+          f"| Experience within ±1 month, all formats | {_pct(k['experience_within_1m_all'])} |",
+          f"| Blind mode: name / email / city hidden | {_pct(k['blind_name_hidden'])} / "
+          f"{_pct(k['blind_email_hidden'])} / {_pct(k['blind_city_hidden'])} |",
+          f"| Name detected for the identity map | {_pct(k['name_detected_for_identity_map'])} |",
+          f"| Genuine quotes accepted | {_pct(q['genuine_accepted'])} |",
+          f"| Genuine quotes with a typo accepted (fuzzy) | {_pct(q['typo_accepted'])} |",
+          f"| Altered quotes (one word replaced) rejected | {_pct(q['altered_rejected'])} |",
+          f"| Quotes borrowed from another resume rejected | {_pct(q['borrowed_rejected'])} |", "",
+          f"{q['per_kind']} quotes of each kind. Not measured: the agent's own requirement drafting and "
+          "labelling (that needs an independent human labeller) and the skill's band rule (the golden labels "
+          "were derived with the same rule, so agreement would be circular). The generator and the scripts "
+          "share an author, so these are upper bounds for real resumes; resumes whose header places don't "
+          "look like \"City, Country\", or whose name isn't in the first lines, are redacted less reliably.",
+          "", "History: the first held-out run of the quote checks rejected 99.8% of altered and borrowed "
+          "quotes. The fix (match quote words in order) and a tighter definition of a borrowed quote were "
+          "worked out on dev seeds 7 and 1013 only; this table is the rerun. The held-out set has therefore "
+          "been seen twice for this measurement.", ""]
+    L += ["## 5. Decision bands", "",
           "Bands are Strong (>= 0.60), Partial (>= 0.42) and Low, carried over from v1. They are only ever set "
           "from golden-set labels (thresholds fitted on the labels, accuracy reported leave-one-out), never from "
           "the public benchmark."]
@@ -302,6 +336,8 @@ def main(argv=None) -> int:
         for key in ("held_out", "dev"):
             if committed["synthetic"][key] != results["synthetic"][key]:
                 problems.append(f"synthetic {key} results differ from eval/results.json")
+        if committed.get("skill") != results["skill"]:
+            problems.append("skill script results differ from eval/results.json")
         problems += golden.check_gate(results["golden"])
         for msg in problems:
             print("CHECK FAILED:", msg)
