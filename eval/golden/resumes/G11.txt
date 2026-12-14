@@ -1,0 +1,15 @@
+Priya Mehta
+priya.mehta@example.com | Toronto
+
+Senior data scientist, 9 years across retail and banking.
+
+EXPERIENCE
+Senior Data Scientist, Meridian Retail Group | Apr 2019 - Present
+- Pricing models, experiment design and A/B testing at scale.
+- SQL, Python (pandas), Tableau executive dashboards.
+Data Analyst, Summit Bank | Jan 2016 - Mar 2019
+- Excel and SQL reporting for risk.
+Junior Analyst, Summit Bank | Jun 2015 - Dec 2015
+
+SKILLS
+Python, pandas, SQL, Tableau, Excel, statistics, machine learning

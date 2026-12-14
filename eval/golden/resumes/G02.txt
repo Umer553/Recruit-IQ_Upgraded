@@ -1,0 +1,17 @@
+Lucia Romero
+lucia.romero@example.com | Toronto, Canada
+
+Applied Scientist with five years of shipping models in regulated industries.
+
+Work History
+Applied Scientist - Granite Insurance (01/2021 - Present)
+  Trained TensorFlow ranking models for claims triage.
+  Containerised inference services and ran them on Amazon EKS.
+  Wrote pipelines in Prefect; heavy use of BigQuery SQL.
+Research Assistant - University of Waterloo (09/2019 - 12/2020)
+  Neural text classification for clinical notes (NLP).
+
+Education
+MSc Computer Science, University of Waterloo
+
+Tools: Python, TensorFlow, SQL, Prefect, Kubernetes (EKS), Docker

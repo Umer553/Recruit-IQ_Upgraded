@@ -1,0 +1,21 @@
+Hamza Qureshi
+hamza.qureshi@example.com | Karachi, Pakistan
+
+PROFILE
+Machine learning engineer focused on credit risk models in production.
+
+EXPERIENCE
+Machine Learning Engineer, Tamarind Pay | Mar 2022 - Present
+- Built PyTorch models for fraud and credit scoring serving 3M requests a day.
+- Packaged models with Docker and deployed them on Kubernetes with canary releases.
+- Orchestrated feature pipelines in Airflow over a Postgres warehouse using SQL.
+- Tracked experiments and model versions in MLflow.
+
+Junior Data Scientist, Indus Retail Analytics | Jul 2020 - Feb 2022
+- Churn models in Python and scikit-learn; weekly SQL reporting.
+
+EDUCATION
+BS Computer Science, FAST NUCES, 2016 - 2020
+
+SKILLS
+Python, PyTorch, SQL, Docker, Kubernetes, Airflow, MLflow, Git

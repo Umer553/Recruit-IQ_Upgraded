@@ -1,0 +1,17 @@
+Arjun Iyer | arjun.iyer@example.com | Austin, TX
+
+SUMMARY
+Data scientist who likes clean experiments and simple models.
+
+PROFESSIONAL EXPERIENCE
+Data Scientist, Redwood Analytics          Aug 2023 - Present
+- Logistic regression and gradient boosting (scikit-learn, XGBoost) for marketing response.
+- Wrote SQL against Snowflake; built feature tables by hand.
+Data Analyst, Redwood Analytics            Jun 2021 - Jul 2023
+- Excel and Tableau reporting for the sales team.
+
+EDUCATION
+BS Statistics, 2017 - 2021
+
+SKILLS
+Python, scikit-learn, XGBoost, SQL, statistics, Tableau

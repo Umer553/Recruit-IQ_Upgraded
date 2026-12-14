@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "upgrade/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install (core + dev only, no OCR / ML / network extras)
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests scripts eval skills tools
+      - name: Agent Skill checks (shared code in sync, <= 20 KB scripts, local scan, spec validation)
+        run: python tools/build_skill.py --check --require-validator
+      - name: Tests
+        run: python -m pytest -q
+      - name: CLI smoke test (offline)
+        shell: bash
+        run: |
+          recruitiq doctor
+          python - <<'EOF'
+          import sys
+          sys.path.insert(0, "tests")
+          from pathlib import Path
+          from fixtures import builders
+          d = Path("smoke"); builders.build_all(d / "resumes")
+          (d / "jd.txt").write_text(builders.JD_ACCOUNTANT, encoding="utf-8")
+          EOF
+          recruitiq screen --jd smoke/jd.txt --resumes smoke/resumes --out smoke/out --format json,csv,md --today 2026-12-15
+
+  skill-py38:
+    name: ${{ matrix.os }} / py3.8 / Agent Skill scripts
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Run every skill script alone, standard library only (the skill's minimum Python)
+        run: python tools/skill_smoke.py
+
+  skill-package:
+    name: ubuntu / py3.12 / build the skill zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the validator
+        run: python -m pip install "skills-ref>=0.1.1"
+      - name: Build dist/recruitiq-resume-screener.zip
+        run: python tools/build_skill.py --require-validator
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recruitiq-resume-screener
+          path: dist/recruitiq-resume-screener.zip
+
+  ocr:
+    name: ubuntu / py3.12 / OCR extra
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Tesseract and Poppler
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
+      - name: Install with OCR extra
+        run: python -m pip install -e ".[dev,ocr]"
+      - name: Tests (OCR tests enabled)
+        run: python -m pytest -q -rs
+
+  eval:
+    name: ubuntu / py3.12 / published numbers reproduce
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install with eval extra
+        run: python -m pip install -e ".[dev,eval]"
+      - name: Re-run the evaluation and compare with eval/results.json
+        run: python -m eval.run --check

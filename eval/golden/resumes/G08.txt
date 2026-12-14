@@ -1,0 +1,12 @@
+Liam Walsh - Business Intelligence Analyst
+liam.walsh@example.com | Manchester, UK
+
+EXPERIENCE
+BI Analyst, Atlas Foods (2022 - present)
+- T-SQL reporting on a SQL Server warehouse.
+- Excel: pivot tables, Power Query, VBA.
+- Looker dashboards for supply chain teams; presented monthly to directors.
+Reporting Assistant, Atlas Foods (2020 - 2022)
+- Maintained weekly Excel packs.
+
+SKILLS: T-SQL, Excel, Looker, VBA, stakeholder presentations

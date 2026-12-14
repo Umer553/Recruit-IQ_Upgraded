@@ -1,0 +1,14 @@
+Machine Learning Engineer - Fintech (Karachi, hybrid)
+
+About the role
+You will build, ship and monitor models that score loan applications in real time.
+
+What you'll need
+- 3+ years of professional experience building machine learning systems
+- Strong Python; PyTorch or TensorFlow
+- Deploying models with Docker and Kubernetes
+- SQL and experience with data pipelines (Airflow or similar)
+
+Nice to have
+- MLOps tooling such as MLflow
+- Experience with NLP

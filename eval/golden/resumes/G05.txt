@@ -1,0 +1,15 @@
+Mei Chen
+mei.chen@example.com | Lahore
+
+Recent graduate looking for an entry-level ML role.
+
+EDUCATION
+BS Computer Science, LUMS, 2022 - 2026 (GPA 3.7)
+Coursework: deep learning, NLP, computer vision
+
+EXPERIENCE
+Machine Learning Intern, Indus AI Labs | Jun 2025 - Nov 2025
+- Trained PyTorch models for Urdu text classification.
+
+SKILLS
+Python, PyTorch, NumPy, pandas, Git

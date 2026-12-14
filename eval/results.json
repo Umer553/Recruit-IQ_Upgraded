@@ -1,0 +1,524 @@
+{
+  "recruitiq_version": "2.0.0.dev0",
+  "python": "3.13.18",
+  "platform": "Linux",
+  "synthetic": {
+    "held_out": {
+      "seed": 2029,
+      "n": 600,
+      "overall": {
+        "n": 600,
+        "parse_ok": 1.0,
+        "experience_exact": 0.885,
+        "experience_within_1m": 0.9033,
+        "experience_mae_months": 0.6533,
+        "jobs_count_correct": 1.0,
+        "job_dates_exact": 0.8861,
+        "section_found": 1.0,
+        "skills_precision": 0.7956,
+        "skills_recall": 1.0,
+        "skills_f1": 0.8862,
+        "name_correct": 1.0
+      },
+      "by_layout": {
+        "docx": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.89,
+          "experience_within_1m": 0.91,
+          "experience_mae_months": 0.85,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8821,
+          "section_found": 1.0,
+          "skills_precision": 0.763,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8656,
+          "name_correct": 1.0
+        },
+        "sidebar": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.88,
+          "experience_within_1m": 0.89,
+          "experience_mae_months": 0.52,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8835,
+          "section_found": 1.0,
+          "skills_precision": 0.8071,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8933,
+          "name_correct": 1.0
+        },
+        "single": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.88,
+          "experience_within_1m": 0.89,
+          "experience_mae_months": 0.86,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8951,
+          "section_found": 1.0,
+          "skills_precision": 0.7953,
+          "skills_recall": 1.0,
+          "skills_f1": 0.886,
+          "name_correct": 1.0
+        },
+        "timeline": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.88,
+          "experience_within_1m": 0.91,
+          "experience_mae_months": 0.51,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8831,
+          "section_found": 1.0,
+          "skills_precision": 0.8039,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8913,
+          "name_correct": 1.0
+        },
+        "two_column": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.89,
+          "experience_within_1m": 0.92,
+          "experience_mae_months": 0.61,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8795,
+          "section_found": 1.0,
+          "skills_precision": 0.8142,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8976,
+          "name_correct": 1.0
+        },
+        "txt": {
+          "n": 100,
+          "parse_ok": 1.0,
+          "experience_exact": 0.89,
+          "experience_within_1m": 0.9,
+          "experience_mae_months": 0.57,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8907,
+          "section_found": 1.0,
+          "skills_precision": 0.7924,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8842,
+          "name_correct": 1.0
+        }
+      },
+      "by_date_format": {
+        "apostrophe": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8019,
+          "skills_recall": 1.0,
+          "skills_f1": 0.89,
+          "name_correct": 1.0
+        },
+        "iso": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8003,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8891,
+          "name_correct": 1.0
+        },
+        "mm_yyyy": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.7889,
+          "skills_recall": 1.0,
+          "skills_f1": 0.882,
+          "name_correct": 1.0
+        },
+        "mon_dot": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8068,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8931,
+          "name_correct": 1.0
+        },
+        "mon_yyyy": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.7877,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8813,
+          "name_correct": 1.0
+        },
+        "mon_yyyy_current": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.8024,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8904,
+          "name_correct": 1.0
+        },
+        "month_yyyy": {
+          "n": 78,
+          "parse_ok": 1.0,
+          "experience_exact": 1.0,
+          "experience_within_1m": 1.0,
+          "experience_mae_months": 0.0,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 1.0,
+          "section_found": 1.0,
+          "skills_precision": 0.7778,
+          "skills_recall": 1.0,
+          "skills_f1": 0.875,
+          "name_correct": 1.0
+        },
+        "year_only": {
+          "n": 72,
+          "parse_ok": 1.0,
+          "experience_exact": 0.0417,
+          "experience_within_1m": 0.1944,
+          "experience_mae_months": 5.4444,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.0462,
+          "section_found": 1.0,
+          "skills_precision": 0.8017,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8899,
+          "name_correct": 1.0
+        }
+      },
+      "top_false_positive_skills": {
+        "leadership": 457,
+        "swift": 98,
+        "data science": 98,
+        "logistics": 94,
+        "excel": 68,
+        "digital marketing": 65,
+        "talent acquisition": 53,
+        "machine learning": 33,
+        "audit": 20,
+        "taxation": 19
+      },
+      "non_year_only_failures": []
+    },
+    "dev": [
+      {
+        "seed": 7,
+        "n": 240,
+        "overall": {
+          "n": 240,
+          "parse_ok": 1.0,
+          "experience_exact": 0.8833,
+          "experience_within_1m": 0.9,
+          "experience_mae_months": 0.4792,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.8765,
+          "section_found": 1.0,
+          "skills_precision": 0.7986,
+          "skills_recall": 1.0,
+          "skills_f1": 0.888,
+          "name_correct": 1.0
+        }
+      },
+      {
+        "seed": 1013,
+        "n": 240,
+        "overall": {
+          "n": 240,
+          "parse_ok": 1.0,
+          "experience_exact": 0.8792,
+          "experience_within_1m": 0.8958,
+          "experience_mae_months": 0.8625,
+          "jobs_count_correct": 1.0,
+          "job_dates_exact": 0.874,
+          "section_found": 1.0,
+          "skills_precision": 0.7879,
+          "skills_recall": 1.0,
+          "skills_f1": 0.8814,
+          "name_correct": 1.0
+        }
+      }
+    ],
+    "bugs_found_on_dev_seeds": [
+      "ISO dates (2019-08) were split into a year and a wrong month",
+      "a wrapped bullet ending in 'leadership.' was read as a section header",
+      "jobs at schools and colleges were discarded as education",
+      "a sentence above a date line was taken as the job title",
+      "a short right-hand column (5 lines) was not recognised as a column",
+      "a full-width contact line was split where its word gap met the gutter",
+      "skill: a fuzzy quote check matched the quote's words in any order, so a planted word could pair with a similar word elsewhere in the line"
+    ]
+  },
+  "golden": {
+    "status": "labelled",
+    "pairs_labelled": 30,
+    "pairs_total": 30,
+    "labellers": [
+      "claude (AI, at maintainer's request)"
+    ],
+    "label_counts": {
+      "low": 13,
+      "partial": 6,
+      "strong": 11
+    },
+    "spearman": 0.6725,
+    "auc_strong_vs_rest": 0.9234,
+    "auc_fit_vs_low": 0.81,
+    "current_bands": {
+      "thresholds": {
+        "strong": 0.6,
+        "partial": 0.42
+      },
+      "accuracy": 0.6667,
+      "kappa": 0.4662
+    },
+    "fitted_bands": {
+      "thresholds": {
+        "partial": 0.38,
+        "strong": 0.72
+      },
+      "accuracy_in_sample": 0.7,
+      "accuracy_leave_one_out": 0.5
+    },
+    "auc_interview": 0.8824,
+    "requirements": {
+      "human_rows": 192,
+      "rows_library_could_assess": 186,
+      "agreement": 0.7742
+    },
+    "per_pair": {
+      "G01": {
+        "job": "J1",
+        "score": 0.9678,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G02": {
+        "job": "J1",
+        "score": 0.8456,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G03": {
+        "job": "J1",
+        "score": 0.329,
+        "label": "partial",
+        "band": "low"
+      },
+      "G04": {
+        "job": "J1",
+        "score": 0.4448,
+        "label": "partial",
+        "band": "partial"
+      },
+      "G05": {
+        "job": "J1",
+        "score": 0.1929,
+        "label": "low",
+        "band": "low"
+      },
+      "G06": {
+        "job": "J1",
+        "score": 0.2389,
+        "label": "low",
+        "band": "low"
+      },
+      "G07": {
+        "job": "J2",
+        "score": 0.9385,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G08": {
+        "job": "J2",
+        "score": 0.7231,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G09": {
+        "job": "J2",
+        "score": 0.3898,
+        "label": "partial",
+        "band": "low"
+      },
+      "G10": {
+        "job": "J2",
+        "score": 0.4183,
+        "label": "partial",
+        "band": "low"
+      },
+      "G11": {
+        "job": "J2",
+        "score": 0.8769,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G12": {
+        "job": "J2",
+        "score": 0.3282,
+        "label": "low",
+        "band": "low"
+      },
+      "G13": {
+        "job": "J3",
+        "score": 0.9333,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G14": {
+        "job": "J3",
+        "score": 0.7778,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G15": {
+        "job": "J3",
+        "score": 0.7062,
+        "label": "low",
+        "band": "strong"
+      },
+      "G16": {
+        "job": "J3",
+        "score": 0.7333,
+        "label": "low",
+        "band": "strong"
+      },
+      "G17": {
+        "job": "J3",
+        "score": 0.0222,
+        "label": "low",
+        "band": "low"
+      },
+      "G18": {
+        "job": "J3",
+        "score": 0.3777,
+        "label": "low",
+        "band": "low"
+      },
+      "G19": {
+        "job": "J4",
+        "score": 1.0,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G20": {
+        "job": "J4",
+        "score": 0.4,
+        "label": "strong",
+        "band": "low"
+      },
+      "G21": {
+        "job": "J4",
+        "score": 0.3891,
+        "label": "partial",
+        "band": "low"
+      },
+      "G22": {
+        "job": "J4",
+        "score": 0.4428,
+        "label": "low",
+        "band": "partial"
+      },
+      "G23": {
+        "job": "J4",
+        "score": 0.4,
+        "label": "low",
+        "band": "low"
+      },
+      "G24": {
+        "job": "J4",
+        "score": 0.4,
+        "label": "low",
+        "band": "low"
+      },
+      "G25": {
+        "job": "J5",
+        "score": 0.9553,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G26": {
+        "job": "J5",
+        "score": 0.4241,
+        "label": "strong",
+        "band": "partial"
+      },
+      "G27": {
+        "job": "J5",
+        "score": 0.7321,
+        "label": "low",
+        "band": "strong"
+      },
+      "G28": {
+        "job": "J5",
+        "score": 0.491,
+        "label": "partial",
+        "band": "partial"
+      },
+      "G29": {
+        "job": "J5",
+        "score": 0.3724,
+        "label": "low",
+        "band": "low"
+      },
+      "G30": {
+        "job": "J5",
+        "score": 0.3571,
+        "label": "low",
+        "band": "low"
+      }
+    }
+  },
+  "skill": {
+    "n": 600,
+    "seed": 2029,
+    "experience_within_1m_month_precise": 1.0,
+    "experience_within_1m_all": 0.9033,
+    "same_text_and_months_as_library": 1.0,
+    "blind_name_hidden": 1.0,
+    "blind_email_hidden": 1.0,
+    "blind_city_hidden": 1.0,
+    "name_detected_for_identity_map": 1.0,
+    "quotes": {
+      "genuine_accepted": 1.0,
+      "typo_accepted": 1.0,
+      "altered_rejected": 1.0,
+      "borrowed_rejected": 1.0,
+      "per_kind": 600
+    }
+  },
+  "benchmark": null
+}

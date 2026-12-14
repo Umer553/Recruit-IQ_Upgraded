@@ -1,0 +1,5 @@
+{
+  "auc_strong_vs_rest": 0.9234,
+  "auc_fit_vs_low": 0.81,
+  "spearman": 0.6725
+}

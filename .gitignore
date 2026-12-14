@@ -23,8 +23,10 @@ build/
 .DS_Store
 Thumbs.db
 
-# Resume data (too large for GitHub)
+# Resume data: never commit real resumes
 resumes/
+# ...except the synthetic golden-set resumes (invented people, see eval/golden_data.py)
+!eval/golden/resumes/
 
 # Claude Code internals
 .claude/
@@ -37,3 +39,10 @@ graphify-out/
 # Secrets / env
 .env
 .env.*
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/
+
+# Local benchmark data (no license to redistribute) and CI smoke output
+eval/data/
+smoke/

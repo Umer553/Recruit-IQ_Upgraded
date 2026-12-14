@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The Agent Skill ships byte-for-byte: keep LF endings on every OS (Windows checkouts too).
+skills/** text eol=lf
+tools/skill_shared/** text eol=lf
+LICENSE text eol=lf

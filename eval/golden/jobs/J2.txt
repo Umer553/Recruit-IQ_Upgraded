@@ -1,0 +1,13 @@
+Data Analyst
+
+We're looking for a Data Analyst to turn retail sales data into decisions for our category managers.
+
+Requirements:
+- 2-4 years of experience in a data analysis role
+- Advanced SQL and Excel
+- Dashboards in Power BI or Tableau
+- Clear communication with non-technical stakeholders
+
+Preferred:
+- Python (pandas) for automation
+- Statistics and A/B testing
