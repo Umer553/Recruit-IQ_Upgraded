@@ -19,6 +19,7 @@ job asks for, as a careful recruiter doing a first screen would.
 | | `low` | Misses most must-haves or is a different field. |
 | `interview` | `yes` / `no` | Would you put them on the phone-screen list for this job? |
 | `notes` | free text | Optional: what drove the call, especially for hard cases. |
+| `labeller` | who labelled | Your name, or `human`. Labels made by an AI model say so here and in `eval/results.md`. |
 
 Rules:
 - Count a skill as present if the resume clearly shows it, even in other words

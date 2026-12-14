@@ -152,4 +152,17 @@ def test_import_labels_from_the_labelling_workbook(tmp_path):
     req = [r for r in csv.DictReader(open(tmp_path / "requirement_labels.csv", encoding="utf-8"))
            if r["label"]]
     assert req == [{"pair_id": "G01", "job_id": "J1", "requirement": "Strong Python; PyTorch or TensorFlow",
-                    "kind": "must", "label": "met", "evidence": "Built PyTorch models", "notes": ""}]
+                    "kind": "must", "label": "met", "evidence": "Built PyTorch models", "notes": "",
+                    "labeller": "human"}]
+
+
+@pytest.mark.parametrize("labels, expected", [
+    (["met", "met", "met", "met"], ("strong", "yes", 1.0)),
+    (["met", "met", "partial", "met"], ("strong", "yes", 0.875)),
+    (["met", "met", "met", "met", "not_found", "met", "met"], ("partial", "yes", 0.857)),
+    (["met", "partial", "not_found", "partial"], ("partial", "no", 0.5)),
+    (["met", "partial", "met", "met", "not_found"], ("partial", "yes", 0.7)),
+    (["partial", "not_found", "met", "not_found", "partial"], ("low", "no", 0.4)),
+])
+def test_overall_rule(labels, expected):
+    assert golden.derive_overall(labels) == expected

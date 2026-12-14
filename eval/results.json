@@ -282,8 +282,224 @@
     ]
   },
   "golden": {
-    "status": "unlabelled",
-    "pairs": 30
+    "status": "labelled",
+    "pairs_labelled": 30,
+    "pairs_total": 30,
+    "labellers": [
+      "claude (AI, at maintainer's request)"
+    ],
+    "label_counts": {
+      "low": 13,
+      "partial": 6,
+      "strong": 11
+    },
+    "spearman": 0.6725,
+    "auc_strong_vs_rest": 0.9234,
+    "auc_fit_vs_low": 0.81,
+    "current_bands": {
+      "thresholds": {
+        "strong": 0.6,
+        "partial": 0.42
+      },
+      "accuracy": 0.6667,
+      "kappa": 0.4662
+    },
+    "fitted_bands": {
+      "thresholds": {
+        "partial": 0.38,
+        "strong": 0.72
+      },
+      "accuracy_in_sample": 0.7,
+      "accuracy_leave_one_out": 0.5
+    },
+    "auc_interview": 0.8824,
+    "requirements": {
+      "human_rows": 192,
+      "rows_library_could_assess": 186,
+      "agreement": 0.7742
+    },
+    "per_pair": {
+      "G01": {
+        "job": "J1",
+        "score": 0.9678,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G02": {
+        "job": "J1",
+        "score": 0.8456,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G03": {
+        "job": "J1",
+        "score": 0.329,
+        "label": "partial",
+        "band": "low"
+      },
+      "G04": {
+        "job": "J1",
+        "score": 0.4448,
+        "label": "partial",
+        "band": "partial"
+      },
+      "G05": {
+        "job": "J1",
+        "score": 0.1929,
+        "label": "low",
+        "band": "low"
+      },
+      "G06": {
+        "job": "J1",
+        "score": 0.2389,
+        "label": "low",
+        "band": "low"
+      },
+      "G07": {
+        "job": "J2",
+        "score": 0.9385,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G08": {
+        "job": "J2",
+        "score": 0.7231,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G09": {
+        "job": "J2",
+        "score": 0.3898,
+        "label": "partial",
+        "band": "low"
+      },
+      "G10": {
+        "job": "J2",
+        "score": 0.4183,
+        "label": "partial",
+        "band": "low"
+      },
+      "G11": {
+        "job": "J2",
+        "score": 0.8769,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G12": {
+        "job": "J2",
+        "score": 0.3282,
+        "label": "low",
+        "band": "low"
+      },
+      "G13": {
+        "job": "J3",
+        "score": 0.9333,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G14": {
+        "job": "J3",
+        "score": 0.7778,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G15": {
+        "job": "J3",
+        "score": 0.7062,
+        "label": "low",
+        "band": "strong"
+      },
+      "G16": {
+        "job": "J3",
+        "score": 0.7333,
+        "label": "low",
+        "band": "strong"
+      },
+      "G17": {
+        "job": "J3",
+        "score": 0.0222,
+        "label": "low",
+        "band": "low"
+      },
+      "G18": {
+        "job": "J3",
+        "score": 0.3777,
+        "label": "low",
+        "band": "low"
+      },
+      "G19": {
+        "job": "J4",
+        "score": 1.0,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G20": {
+        "job": "J4",
+        "score": 0.4,
+        "label": "strong",
+        "band": "low"
+      },
+      "G21": {
+        "job": "J4",
+        "score": 0.3891,
+        "label": "partial",
+        "band": "low"
+      },
+      "G22": {
+        "job": "J4",
+        "score": 0.4428,
+        "label": "low",
+        "band": "partial"
+      },
+      "G23": {
+        "job": "J4",
+        "score": 0.4,
+        "label": "low",
+        "band": "low"
+      },
+      "G24": {
+        "job": "J4",
+        "score": 0.4,
+        "label": "low",
+        "band": "low"
+      },
+      "G25": {
+        "job": "J5",
+        "score": 0.9553,
+        "label": "strong",
+        "band": "strong"
+      },
+      "G26": {
+        "job": "J5",
+        "score": 0.4241,
+        "label": "strong",
+        "band": "partial"
+      },
+      "G27": {
+        "job": "J5",
+        "score": 0.7321,
+        "label": "low",
+        "band": "strong"
+      },
+      "G28": {
+        "job": "J5",
+        "score": 0.491,
+        "label": "partial",
+        "band": "partial"
+      },
+      "G29": {
+        "job": "J5",
+        "score": 0.3724,
+        "label": "low",
+        "band": "low"
+      },
+      "G30": {
+        "job": "J5",
+        "score": 0.3571,
+        "label": "low",
+        "band": "low"
+      }
+    }
   },
   "benchmark": null
 }

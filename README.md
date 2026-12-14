@@ -6,7 +6,7 @@ It runs on Windows, macOS and Linux, needs no API keys, and makes no network cal
 
 > **Decision support only.** Scores reflect the stated requirements and the text extracted from each resume. A human reviewer makes every hiring decision.
 
-**Status:** v2 in development (`2.0.0.dev0`). The defects found in the v1 review are fixed and covered by tests. Extraction accuracy is measured on synthetic resumes with known ground truth (below). The public benchmark and the hand-labelled golden set are prepared but not yet run, and decision-band thresholds stay provisional until the golden set is labelled.
+**Status:** v2 in development (`2.0.0.dev0`). The defects found in the v1 review are fixed and covered by tests. Extraction accuracy is measured on synthetic resumes with known ground truth, and ranking quality on a 30-pair golden set (AI-labelled for now; human review pending). The public benchmark is prepared but not yet run, and decision-band thresholds stay provisional.
 
 ---
 
@@ -35,7 +35,7 @@ It runs on Windows, macOS and Linux, needs no API keys, and makes no network cal
 | Skills precision / recall | 79.6% / 100.0% |
 | Candidate name extracted | 100.0% |
 | Public benchmark (Fit vs No Fit) | **not run yet** (data must be downloaded locally; see `eval/benchmark.py`) |
-| Hand-labelled golden set | 30 pairs prepared, **awaiting human labels** |
+| Golden set (30 labelled pairs) | 30 pairs: AUC fit-vs-low 0.810, band agreement 66.7% (**AI-labelled; human review pending**) |
 
 Synthetic results: 600 generated resumes (seed 2029, held out) across 6 layouts and 8 date formats. They are an **upper bound**: the generator and parser share an author, and real resumes are messier. Full tables and caveats: [`eval/results.md`](eval/results.md).
 <!-- eval:end -->
@@ -186,6 +186,10 @@ The original RecruitIQ introduced a 4-window cascade over `dslim/bert-base-NER` 
 ## Limitations
 
 - Accuracy is measured on synthetic resumes only so far; real-world accuracy will be lower (see Measured accuracy).
+- Matching is lexical. On the golden set it under-scores strong candidates who use other words ("Basic Life Support",
+  "talent acquisition", "Workday") and over-scores adjacent roles with long experience (an audit associate or a
+  recruiter applying for an accountant or HR generalist job), because experience weighs heavily and qualifications
+  such as "ACCA qualified" or "RN registration" are not modelled. The agent skill is designed to close this gap.
 - Skills mentioned only in company names, degree titles or job titles count as found (e.g. "Excel Logistics" -> Excel).
 - Skill extraction is vocabulary- and pattern-based. Uncommon tools are picked up from the JD's requirement lines, but synonyms that share no words ("bookkeeping" vs "ledger maintenance") are only matched with `--semantic`.
 - Experience comes only from dated entries. Undated roles are not counted.

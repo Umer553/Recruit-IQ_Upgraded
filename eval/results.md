@@ -74,11 +74,58 @@ Caveats that apply to any result on these datasets:
 - A 2026 single-author preprint (Research Square rs-11697563, not peer reviewed) re-labelled 150 pairs and found weak agreement with the dataset labels (kappa 0.32 for fit vs no fit). It reports that no job-aware method separated Good Fit from Potential Fit better than chance, that a baseline ignoring the job reached AUC 0.727, and that 430 of 434 test resumes also appear in training.
 - So only Fit vs No Fit is reported, every method is shown next to job-ignoring and job-only baselines, and decision thresholds are **not** tuned on this data.
 
-## 3. Hand-labelled golden set
+## 3. Golden set (labelled resume-JD pairs)
 
-**Awaiting labels.** 30 synthetic resume-JD pairs (5 jobs: ML engineer, data analyst, accountant, registered nurse, HR generalist) are in `eval/golden/`, with a reading packet, a labelling guide and blank `labels.csv` / `requirement_labels.csv`. Once labelled, this section reports ranking quality, band agreement and fitted thresholds, and the set gates scoring changes.
+30 of 30 pairs labelled ({'low': 13, 'partial': 6, 'strong': 11}). Labelled by: claude (AI, at maintainer's request).
+
+**These labels were made by an AI model (Claude) at the maintainer's request, not by an independent human.** Each requirement line was judged against the resume with a verbatim quote for every "met", and the overall label follows a fixed structured-screening rule (`derive_overall` in `eval/golden.py`: must-haves only, equivalents accepted, no penalty for gaps or over-qualification). The same model wrote RecruitIQ and the resumes, so the agreement figures below are optimistic. Human review of the labels is pending; until then, treat fitted thresholds as provisional.
+
+| Metric | Result |
+|---|---|
+| AUC, strong vs rest | 0.923 |
+| AUC, strong or partial vs low | 0.810 |
+| Spearman (score vs label) | 0.672 |
+| Current bands {'strong': 0.6, 'partial': 0.42}: accuracy | 66.7% (kappa 0.466) |
+| Fitted bands {'partial': 0.38, 'strong': 0.72}: accuracy in-sample / leave-one-out | 70.0% / 50.0% |
+| Requirement lines: library agrees with the labels | 77.4% (186 of 192 lines assessable) |
+
+Fitted thresholds do not beat the current ones out of sample (leave-one-out 50.0% vs 66.7%), so the current bands are kept.
+
+| Pair | Job | Label | Score | Current band | Agrees |
+|---|---|---|---|---|---|
+| G01 | J1 | strong | 0.968 | strong | yes |
+| G02 | J1 | strong | 0.846 | strong | yes |
+| G03 | J1 | partial | 0.329 | low | **no** |
+| G04 | J1 | partial | 0.445 | partial | yes |
+| G05 | J1 | low | 0.193 | low | yes |
+| G06 | J1 | low | 0.239 | low | yes |
+| G07 | J2 | strong | 0.939 | strong | yes |
+| G08 | J2 | strong | 0.723 | strong | yes |
+| G09 | J2 | partial | 0.390 | low | **no** |
+| G10 | J2 | partial | 0.418 | low | **no** |
+| G11 | J2 | strong | 0.877 | strong | yes |
+| G12 | J2 | low | 0.328 | low | yes |
+| G13 | J3 | strong | 0.933 | strong | yes |
+| G14 | J3 | strong | 0.778 | strong | yes |
+| G15 | J3 | low | 0.706 | strong | **no** |
+| G16 | J3 | low | 0.733 | strong | **no** |
+| G17 | J3 | low | 0.022 | low | yes |
+| G18 | J3 | low | 0.378 | low | yes |
+| G19 | J4 | strong | 1.000 | strong | yes |
+| G20 | J4 | strong | 0.400 | low | **no** |
+| G21 | J4 | partial | 0.389 | low | **no** |
+| G22 | J4 | low | 0.443 | partial | **no** |
+| G23 | J4 | low | 0.400 | low | yes |
+| G24 | J4 | low | 0.400 | low | yes |
+| G25 | J5 | strong | 0.955 | strong | yes |
+| G26 | J5 | strong | 0.424 | partial | **no** |
+| G27 | J5 | low | 0.732 | strong | **no** |
+| G28 | J5 | partial | 0.491 | partial | yes |
+| G29 | J5 | low | 0.372 | low | yes |
+| G30 | J5 | low | 0.357 | low | yes |
 
 ## 4. Decision bands
 
-Bands are Strong (>= 0.60), Partial (>= 0.42) and Low. These cut-offs are carried over from v1 and are **provisional**: they will be set from the golden-set labels (thresholds fitted on the labels, accuracy reported leave-one-out), not from the public benchmark.
+Bands are Strong (>= 0.60), Partial (>= 0.42) and Low, carried over from v1. They are only ever set from golden-set labels (thresholds fitted on the labels, accuracy reported leave-one-out), never from the public benchmark.
+ On the current labels, fitted thresholds did not generalise better than these, so they stay; they remain **provisional** until the labels have had a human review.
 

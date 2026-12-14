@@ -31,8 +31,32 @@ from eval.metrics import cohen_kappa, roc_auc
 GOLDEN_DIR = Path(__file__).resolve().parent / "golden"
 GOLDEN_TODAY = date(2026, 12, 15)
 LEVELS = {"low": 0, "partial": 1, "strong": 2}
-LABEL_FIELDS = ["pair_id", "job_id", "job_title", "resume_file", "overall", "interview", "notes"]
-REQ_FIELDS = ["pair_id", "job_id", "requirement", "kind", "label", "evidence", "notes"]
+LABEL_FIELDS = ["pair_id", "job_id", "job_title", "resume_file", "overall", "interview", "notes", "labeller"]
+REQ_FIELDS = ["pair_id", "job_id", "requirement", "kind", "label", "evidence", "notes", "labeller"]
+
+# Structured-screening rule used to turn requirement-level judgements into an
+# overall label (job-related must-haves only, the same rule for everyone):
+#   met = 1, partial = 0.5, not_found = 0 per must-have line; r = their mean
+#   strong  : r >= 0.85 and no must-have not found
+#   partial : r >= 0.5
+#   low     : otherwise
+#   interview: yes for strong, and for partial with r >= 0.6
+_RULE_POINTS = {"met": 1.0, "partial": 0.5, "not_found": 0.0}
+
+
+def derive_overall(must_labels: list[str]) -> tuple[str, str, float]:
+    """(overall, interview, r) from the must-have requirement labels of one pair."""
+    if not must_labels:
+        raise ValueError("no must-have labels")
+    r = sum(_RULE_POINTS[x] for x in must_labels) / len(must_labels)
+    if r >= 0.85 and "not_found" not in must_labels:
+        overall = "strong"
+    elif r >= 0.5:
+        overall = "partial"
+    else:
+        overall = "low"
+    interview = "yes" if overall == "strong" or (overall == "partial" and r >= 0.6) else "no"
+    return overall, interview, round(r, 3)
 _NICE = re.compile(r"^\s*(nice to have|preferred|desirable|bonus)\b", re.IGNORECASE)
 _REQ = re.compile(r"^\s*(requirements?|what you'll need|qualifications)\b", re.IGNORECASE)
 
@@ -119,7 +143,7 @@ def _write(path: Path, fields: list[str], rows: list[dict]) -> None:
         w.writerows(rows)
 
 
-def import_workbook(path, directory: Path = GOLDEN_DIR) -> dict:
+def import_workbook(path, directory: Path = GOLDEN_DIR, labeller: str = "human") -> dict:
     """Copy labels from the labelling workbook (.xlsx, tabs 'Overall' and
     'Requirements') into labels.csv and requirement_labels.csv. Only non-empty
     cells overwrite; rows are matched by pair (and requirement text)."""
@@ -141,6 +165,7 @@ def import_workbook(path, directory: Path = GOLDEN_DIR) -> dict:
         if got and got[2]:
             r["overall"], r["interview"] = got[2].lower(), got[3].lower()
             r["notes"] = got[4] if len(got) > 4 else ""
+            r["labeller"] = labeller
             counts["overall"] += 1
     _write(directory / "labels.csv", LABEL_FIELDS, labels)
 
@@ -152,6 +177,7 @@ def import_workbook(path, directory: Path = GOLDEN_DIR) -> dict:
             r["label"] = got[4].lower()
             r["evidence"] = got[5] if len(got) > 5 else ""
             r["notes"] = got[6] if len(got) > 6 else ""
+            r["labeller"] = labeller
             counts["requirements"] += 1
     _write(directory / "requirement_labels.csv", REQ_FIELDS, req_rows)
     return counts
@@ -271,7 +297,9 @@ def evaluate(directory: Path = GOLDEN_DIR) -> dict:
     ids = [r["pair_id"] for r in labels]
     scores = [scored[i]["score"] for i in ids]
     levels = [LEVELS[r["overall"]] for r in labels]
+    labellers = sorted({(r.get("labeller") or "unspecified").strip() or "unspecified" for r in labels})
     out = {"status": "labelled", "pairs_labelled": len(labels), "pairs_total": len(RESUMES),
+           "labellers": labellers,
            "label_counts": {k: levels.count(v) for k, v in LEVELS.items()},
            "spearman": _spearman(scores, [float(v) for v in levels])}
     for name, positive in (("auc_strong_vs_rest", {2}), ("auc_fit_vs_low", {1, 2})):
@@ -289,7 +317,10 @@ def evaluate(directory: Path = GOLDEN_DIR) -> dict:
     if interview and 0 < sum(i == "yes" for _, i in interview) < len(interview):
         out["auc_interview"] = roc_auc([int(i == "yes") for _, i in interview], [s for s, _ in interview])
     out["requirements"] = _requirement_agreement(scored, directory)
-    out["per_pair"] = {i: {"score": scored[i]["score"], "human": r["overall"]} for i, r in zip(ids, labels)}
+    from recruitiq.scoring import decision_band
+
+    out["per_pair"] = {i: {"job": r["job_id"], "score": scored[i]["score"], "label": r["overall"],
+                           "band": decision_band(scored[i]["score"])} for i, r in zip(ids, labels)}
     return out
 
 

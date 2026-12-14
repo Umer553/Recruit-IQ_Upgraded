@@ -93,10 +93,12 @@ def readme_block(r: dict) -> str:
     month_fmts = [v for k, v in fmt.items() if k != "year_only"]
     month_within = sum(v["experience_within_1m"] * v["n"] for v in month_fmts) / sum(v["n"] for v in month_fmts)
     g = r["golden"]
+    ai = any("claude" in x.lower() for x in g.get("labellers", []))
     golden_line = (f"{g['pairs']} pairs prepared, **awaiting human labels**"
                    if g.get("status") == "unlabelled"
-                   else f"{g['pairs_labelled']} labelled pairs: AUC strong-vs-rest {_num(g['auc_strong_vs_rest'])}, "
-                        f"Spearman {_num(g['spearman'])}")
+                   else f"{g['pairs_labelled']} pairs: AUC fit-vs-low {_num(g['auc_fit_vs_low'])}, "
+                        f"band agreement {_pct(g['current_bands']['accuracy'])}"
+                        + (" (**AI-labelled; human review pending**)" if ai else ""))
     bench_line = ("**not run yet** (data must be downloaded locally; see `eval/benchmark.py`)"
                   if not r["benchmark"] else "see `eval/results.md`")
     return "\n".join([
@@ -110,7 +112,7 @@ def readme_block(r: dict) -> str:
         f"| Skills precision / recall | {_pct(o['skills_precision'])} / {_pct(o['skills_recall'])} |",
         f"| Candidate name extracted | {_pct(o['name_correct'])} |",
         f"| Public benchmark (Fit vs No Fit) | {bench_line} |",
-        f"| Hand-labelled golden set | {golden_line} |",
+        f"| Golden set (30 labelled pairs) | {golden_line} |",
         "",
         f"Synthetic results: {r['synthetic']['held_out']['n']} generated resumes (seed "
         f"{r['synthetic']['held_out']['seed']}, held out) across 6 layouts and 8 date formats. They are an "
@@ -213,7 +215,7 @@ def results_markdown(r: dict) -> str:
           "baselines, and decision thresholds are **not** tuned on this data.", ""]
 
     g = r["golden"]
-    L += ["## 3. Hand-labelled golden set", ""]
+    L += ["## 3. Golden set (labelled resume-JD pairs)", ""]
     if g.get("status") == "unlabelled":
         L += [f"**Awaiting labels.** {g['pairs']} synthetic resume-JD pairs (5 jobs: ML engineer, data analyst, "
               "accountant, registered nurse, HR generalist) are in `eval/golden/`, with a reading packet, a "
@@ -221,7 +223,17 @@ def results_markdown(r: dict) -> str:
               "reports ranking quality, band agreement and fitted thresholds, and the set gates scoring changes.",
               ""]
     else:
-        L += [f"{g['pairs_labelled']} of {g['pairs_total']} pairs labelled ({g['label_counts']}).", "",
+        L += [f"{g['pairs_labelled']} of {g['pairs_total']} pairs labelled ({g['label_counts']}). "
+              f"Labelled by: {', '.join(g.get('labellers', []))}.", ""]
+        if any("claude" in x.lower() for x in g.get("labellers", [])):
+            L += ["**These labels were made by an AI model (Claude) at the maintainer's request, not by an "
+                  "independent human.** Each requirement line was judged against the resume with a verbatim quote "
+                  "for every \"met\", and the overall label follows a fixed structured-screening rule "
+                  "(`derive_overall` in `eval/golden.py`: must-haves only, equivalents accepted, no penalty for gaps "
+                  "or over-qualification). The same model wrote RecruitIQ and the resumes, so the agreement figures "
+                  "below are optimistic. Human review of the labels is pending; until then, treat fitted "
+                  "thresholds as provisional.", ""]
+        L += [
               "| Metric | Result |", "|---|---|",
               f"| AUC, strong vs rest | {_num(g['auc_strong_vs_rest'])} |",
               f"| AUC, strong or partial vs low | {_num(g['auc_fit_vs_low'])} |",
@@ -234,13 +246,29 @@ def results_markdown(r: dict) -> str:
                      f"{_pct(fb['accuracy_in_sample'])} / {_pct(fb['accuracy_leave_one_out'])} |")
         if g.get("requirements"):
             q = g["requirements"]
-            L.append(f"| Requirement lines: library agrees with human | {_pct(q['agreement'])} "
+            L.append(f"| Requirement lines: library agrees with the labels | {_pct(q['agreement'])} "
                      f"({q['rows_library_could_assess']} of {q['human_rows']} lines assessable) |")
+        if g.get("fitted_bands"):
+            fb, cb = g["fitted_bands"], g["current_bands"]
+            worse = fb["accuracy_leave_one_out"] <= cb["accuracy"]
+            L += ["", f"Fitted thresholds {'do not beat' if worse else 'beat'} the current ones out of sample "
+                      f"(leave-one-out {_pct(fb['accuracy_leave_one_out'])} vs {_pct(cb['accuracy'])}), so the "
+                      f"current bands {'are kept' if worse else 'could be replaced after human review'}."]
+        L += ["", "| Pair | Job | Label | Score | Current band | Agrees |", "|---|---|---|---|---|---|"]
+        for pid, v in g["per_pair"].items():
+            L.append(f"| {pid} | {v['job']} | {v['label']} | {v['score']:.3f} | {v['band']} | "
+                     f"{'yes' if v['label'] == v['band'] else '**no**'} |")
         L.append("")
     L += ["## 4. Decision bands", "",
-          "Bands are Strong (>= 0.60), Partial (>= 0.42) and Low. These cut-offs are carried over from v1 and are "
-          "**provisional**: they will be set from the golden-set labels (thresholds fitted on the labels, "
-          "accuracy reported leave-one-out), not from the public benchmark.", ""]
+          "Bands are Strong (>= 0.60), Partial (>= 0.42) and Low, carried over from v1. They are only ever set "
+          "from golden-set labels (thresholds fitted on the labels, accuracy reported leave-one-out), never from "
+          "the public benchmark."]
+    if g.get("fitted_bands") and g["fitted_bands"]["accuracy_leave_one_out"] <= g["current_bands"]["accuracy"]:
+        L.append(" On the current labels, fitted thresholds did not generalise better than these, so they stay; "
+                 "they remain **provisional** until the labels have had a human review.")
+    elif g.get("status") == "unlabelled":
+        L.append(" They are **provisional** until the golden set is labelled.")
+    L.append("")
     return "\n".join(L)
 
 

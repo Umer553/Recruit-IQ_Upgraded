@@ -1,31 +1,31 @@
-pair_id,job_id,job_title,resume_file,overall,interview,notes
-G01,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G01.txt,,,
-G02,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G02.txt,,,
-G03,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G03.txt,,,
-G04,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G04.txt,,,
-G05,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G05.txt,,,
-G06,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G06.txt,,,
-G07,J2,Data Analyst,resumes/G07.txt,,,
-G08,J2,Data Analyst,resumes/G08.txt,,,
-G09,J2,Data Analyst,resumes/G09.txt,,,
-G10,J2,Data Analyst,resumes/G10.txt,,,
-G11,J2,Data Analyst,resumes/G11.txt,,,
-G12,J2,Data Analyst,resumes/G12.txt,,,
-G13,J3,Accountant (Manufacturing),resumes/G13.txt,,,
-G14,J3,Accountant (Manufacturing),resumes/G14.txt,,,
-G15,J3,Accountant (Manufacturing),resumes/G15.txt,,,
-G16,J3,Accountant (Manufacturing),resumes/G16.txt,,,
-G17,J3,Accountant (Manufacturing),resumes/G17.txt,,,
-G18,J3,Accountant (Manufacturing),resumes/G18.txt,,,
-G19,J4,Registered Nurse - Acute Medical Ward,resumes/G19.txt,,,
-G20,J4,Registered Nurse - Acute Medical Ward,resumes/G20.txt,,,
-G21,J4,Registered Nurse - Acute Medical Ward,resumes/G21.txt,,,
-G22,J4,Registered Nurse - Acute Medical Ward,resumes/G22.txt,,,
-G23,J4,Registered Nurse - Acute Medical Ward,resumes/G23.txt,,,
-G24,J4,Registered Nurse - Acute Medical Ward,resumes/G24.txt,,,
-G25,J5,HR Generalist,resumes/G25.txt,,,
-G26,J5,HR Generalist,resumes/G26.txt,,,
-G27,J5,HR Generalist,resumes/G27.txt,,,
-G28,J5,HR Generalist,resumes/G28.txt,,,
-G29,J5,HR Generalist,resumes/G29.txt,,,
-G30,J5,HR Generalist,resumes/G30.txt,,,
+pair_id,job_id,job_title,resume_file,overall,interview,notes,labeller
+G01,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G01.txt,strong,yes,rule score 1.0: 4/4 must-haves met,"claude (AI, at maintainer's request)"
+G02,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G02.txt,strong,yes,rule score 1.0: 4/4 must-haves met,"claude (AI, at maintainer's request)"
+G03,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G03.txt,partial,no,rule score 0.5: 1/4 must-haves met; not found: Deploying models with Docker and Kubernetes,"claude (AI, at maintainer's request)"
+G04,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G04.txt,partial,no,rule score 0.5: 1/4 must-haves met; not found: 3+ years of professional experience building machine learning systems,"claude (AI, at maintainer's request)"
+G05,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G05.txt,low,no,rule score 0.375: 1/4 must-haves met; not found: Deploying models with Docker and Kubernetes; SQL and experience with data pipelines (Airflow or similar),"claude (AI, at maintainer's request)"
+G06,J1,"Machine Learning Engineer - Fintech (Karachi, hybrid)",resumes/G06.txt,low,no,rule score 0.0: 0/4 must-haves met; not found: 3+ years of professional experience building machine learning systems; Strong Python; PyTorch or TensorFlow; Deploying models with Docker and Kubernetes; SQL and experience with data pipelines (Airflow or similar),"claude (AI, at maintainer's request)"
+G07,J2,Data Analyst,resumes/G07.txt,strong,yes,rule score 1.0: 4/4 must-haves met,"claude (AI, at maintainer's request)"
+G08,J2,Data Analyst,resumes/G08.txt,strong,yes,rule score 0.875: 3/4 must-haves met,"claude (AI, at maintainer's request)"
+G09,J2,Data Analyst,resumes/G09.txt,partial,no,rule score 0.5: 1/4 must-haves met; not found: Dashboards in Power BI or Tableau,"claude (AI, at maintainer's request)"
+G10,J2,Data Analyst,resumes/G10.txt,partial,no,rule score 0.5: 1/4 must-haves met; not found: Clear communication with non-technical stakeholders,"claude (AI, at maintainer's request)"
+G11,J2,Data Analyst,resumes/G11.txt,strong,yes,rule score 0.875: 3/4 must-haves met,"claude (AI, at maintainer's request)"
+G12,J2,Data Analyst,resumes/G12.txt,low,no,rule score 0.125: 0/4 must-haves met; not found: 2-4 years of experience in a data analysis role; Dashboards in Power BI or Tableau; Clear communication with non-technical stakeholders,"claude (AI, at maintainer's request)"
+G13,J3,Accountant (Manufacturing),resumes/G13.txt,strong,yes,rule score 1.0: 5/5 must-haves met,"claude (AI, at maintainer's request)"
+G14,J3,Accountant (Manufacturing),resumes/G14.txt,strong,yes,rule score 0.9: 4/5 must-haves met,"claude (AI, at maintainer's request)"
+G15,J3,Accountant (Manufacturing),resumes/G15.txt,low,no,rule score 0.3: 1/5 must-haves met; not found: At least 3 years of post-qualification experience; IFRS financial reporting and audit support; SAP or another ERP,"claude (AI, at maintainer's request)"
+G16,J3,Accountant (Manufacturing),resumes/G16.txt,low,no,rule score 0.4: 1/5 must-haves met; not found: At least 3 years of post-qualification experience; SAP or another ERP,"claude (AI, at maintainer's request)"
+G17,J3,Accountant (Manufacturing),resumes/G17.txt,low,no,rule score 0.0: 0/5 must-haves met; not found: ACCA qualified (part-qualified considered); At least 3 years of post-qualification experience; IFRS financial reporting and audit support; SAP or another ERP; Payroll and tax compliance,"claude (AI, at maintainer's request)"
+G18,J3,Accountant (Manufacturing),resumes/G18.txt,low,no,rule score 0.1: 0/5 must-haves met; not found: ACCA qualified (part-qualified considered); At least 3 years of post-qualification experience; IFRS financial reporting and audit support; Payroll and tax compliance,"claude (AI, at maintainer's request)"
+G19,J4,Registered Nurse - Acute Medical Ward,resumes/G19.txt,strong,yes,rule score 1.0: 5/5 must-haves met,"claude (AI, at maintainer's request)"
+G20,J4,Registered Nurse - Acute Medical Ward,resumes/G20.txt,strong,yes,rule score 1.0: 5/5 must-haves met,"claude (AI, at maintainer's request)"
+G21,J4,Registered Nurse - Acute Medical Ward,resumes/G21.txt,partial,yes,rule score 0.6: 2/5 must-haves met; not found: Electronic health records documentation,"claude (AI, at maintainer's request)"
+G22,J4,Registered Nurse - Acute Medical Ward,resumes/G22.txt,low,no,rule score 0.1: 0/5 must-haves met; not found: Current RN registration; BLS (ACLS preferred); Medication administration and patient education; Electronic health records documentation,"claude (AI, at maintainer's request)"
+G23,J4,Registered Nurse - Acute Medical Ward,resumes/G23.txt,low,no,rule score 0.1: 0/5 must-haves met; not found: Current RN registration; 2+ years of acute care experience; BLS (ACLS preferred); Medication administration and patient education,"claude (AI, at maintainer's request)"
+G24,J4,Registered Nurse - Acute Medical Ward,resumes/G24.txt,low,no,rule score 0.0: 0/5 must-haves met; not found: Current RN registration; 2+ years of acute care experience; BLS (ACLS preferred); Medication administration and patient education; Electronic health records documentation,"claude (AI, at maintainer's request)"
+G25,J5,HR Generalist,resumes/G25.txt,strong,yes,rule score 1.0: 5/5 must-haves met,"claude (AI, at maintainer's request)"
+G26,J5,HR Generalist,resumes/G26.txt,strong,yes,rule score 1.0: 5/5 must-haves met,"claude (AI, at maintainer's request)"
+G27,J5,HR Generalist,resumes/G27.txt,low,no,rule score 0.4: 2/5 must-haves met; not found: Employee relations and knowledge of labor law; HRIS administration; Payroll coordination,"claude (AI, at maintainer's request)"
+G28,J5,HR Generalist,resumes/G28.txt,partial,yes,rule score 0.6: 2/5 must-haves met; not found: End-to-end recruitment and onboarding,"claude (AI, at maintainer's request)"
+G29,J5,HR Generalist,resumes/G29.txt,low,no,rule score 0.1: 0/5 must-haves met; not found: 3-5 years of HR experience; Employee relations and knowledge of labor law; HRIS administration; Payroll coordination,"claude (AI, at maintainer's request)"
+G30,J5,HR Generalist,resumes/G30.txt,low,no,rule score 0.1: 0/5 must-haves met; not found: 3-5 years of HR experience; Employee relations and knowledge of labor law; HRIS administration; Payroll coordination,"claude (AI, at maintainer's request)"

@@ -1,193 +1,193 @@
-pair_id,job_id,requirement,kind,label,evidence,notes
-G01,J1,3+ years of professional experience building machine learning systems,must,,,
-G01,J1,Strong Python; PyTorch or TensorFlow,must,,,
-G01,J1,Deploying models with Docker and Kubernetes,must,,,
-G01,J1,SQL and experience with data pipelines (Airflow or similar),must,,,
-G01,J1,MLOps tooling such as MLflow,nice,,,
-G01,J1,Experience with NLP,nice,,,
-G02,J1,3+ years of professional experience building machine learning systems,must,,,
-G02,J1,Strong Python; PyTorch or TensorFlow,must,,,
-G02,J1,Deploying models with Docker and Kubernetes,must,,,
-G02,J1,SQL and experience with data pipelines (Airflow or similar),must,,,
-G02,J1,MLOps tooling such as MLflow,nice,,,
-G02,J1,Experience with NLP,nice,,,
-G03,J1,3+ years of professional experience building machine learning systems,must,,,
-G03,J1,Strong Python; PyTorch or TensorFlow,must,,,
-G03,J1,Deploying models with Docker and Kubernetes,must,,,
-G03,J1,SQL and experience with data pipelines (Airflow or similar),must,,,
-G03,J1,MLOps tooling such as MLflow,nice,,,
-G03,J1,Experience with NLP,nice,,,
-G04,J1,3+ years of professional experience building machine learning systems,must,,,
-G04,J1,Strong Python; PyTorch or TensorFlow,must,,,
-G04,J1,Deploying models with Docker and Kubernetes,must,,,
-G04,J1,SQL and experience with data pipelines (Airflow or similar),must,,,
-G04,J1,MLOps tooling such as MLflow,nice,,,
-G04,J1,Experience with NLP,nice,,,
-G05,J1,3+ years of professional experience building machine learning systems,must,,,
-G05,J1,Strong Python; PyTorch or TensorFlow,must,,,
-G05,J1,Deploying models with Docker and Kubernetes,must,,,
-G05,J1,SQL and experience with data pipelines (Airflow or similar),must,,,
-G05,J1,MLOps tooling such as MLflow,nice,,,
-G05,J1,Experience with NLP,nice,,,
-G06,J1,3+ years of professional experience building machine learning systems,must,,,
-G06,J1,Strong Python; PyTorch or TensorFlow,must,,,
-G06,J1,Deploying models with Docker and Kubernetes,must,,,
-G06,J1,SQL and experience with data pipelines (Airflow or similar),must,,,
-G06,J1,MLOps tooling such as MLflow,nice,,,
-G06,J1,Experience with NLP,nice,,,
-G07,J2,2-4 years of experience in a data analysis role,must,,,
-G07,J2,Advanced SQL and Excel,must,,,
-G07,J2,Dashboards in Power BI or Tableau,must,,,
-G07,J2,Clear communication with non-technical stakeholders,must,,,
-G07,J2,Python (pandas) for automation,nice,,,
-G07,J2,Statistics and A/B testing,nice,,,
-G08,J2,2-4 years of experience in a data analysis role,must,,,
-G08,J2,Advanced SQL and Excel,must,,,
-G08,J2,Dashboards in Power BI or Tableau,must,,,
-G08,J2,Clear communication with non-technical stakeholders,must,,,
-G08,J2,Python (pandas) for automation,nice,,,
-G08,J2,Statistics and A/B testing,nice,,,
-G09,J2,2-4 years of experience in a data analysis role,must,,,
-G09,J2,Advanced SQL and Excel,must,,,
-G09,J2,Dashboards in Power BI or Tableau,must,,,
-G09,J2,Clear communication with non-technical stakeholders,must,,,
-G09,J2,Python (pandas) for automation,nice,,,
-G09,J2,Statistics and A/B testing,nice,,,
-G10,J2,2-4 years of experience in a data analysis role,must,,,
-G10,J2,Advanced SQL and Excel,must,,,
-G10,J2,Dashboards in Power BI or Tableau,must,,,
-G10,J2,Clear communication with non-technical stakeholders,must,,,
-G10,J2,Python (pandas) for automation,nice,,,
-G10,J2,Statistics and A/B testing,nice,,,
-G11,J2,2-4 years of experience in a data analysis role,must,,,
-G11,J2,Advanced SQL and Excel,must,,,
-G11,J2,Dashboards in Power BI or Tableau,must,,,
-G11,J2,Clear communication with non-technical stakeholders,must,,,
-G11,J2,Python (pandas) for automation,nice,,,
-G11,J2,Statistics and A/B testing,nice,,,
-G12,J2,2-4 years of experience in a data analysis role,must,,,
-G12,J2,Advanced SQL and Excel,must,,,
-G12,J2,Dashboards in Power BI or Tableau,must,,,
-G12,J2,Clear communication with non-technical stakeholders,must,,,
-G12,J2,Python (pandas) for automation,nice,,,
-G12,J2,Statistics and A/B testing,nice,,,
-G13,J3,ACCA qualified (part-qualified considered),must,,,
-G13,J3,At least 3 years of post-qualification experience,must,,,
-G13,J3,IFRS financial reporting and audit support,must,,,
-G13,J3,SAP or another ERP,must,,,
-G13,J3,Payroll and tax compliance,must,,,
-G13,J3,QuickBooks,nice,,,
-G13,J3,Cost accounting in a manufacturing setting,nice,,,
-G14,J3,ACCA qualified (part-qualified considered),must,,,
-G14,J3,At least 3 years of post-qualification experience,must,,,
-G14,J3,IFRS financial reporting and audit support,must,,,
-G14,J3,SAP or another ERP,must,,,
-G14,J3,Payroll and tax compliance,must,,,
-G14,J3,QuickBooks,nice,,,
-G14,J3,Cost accounting in a manufacturing setting,nice,,,
-G15,J3,ACCA qualified (part-qualified considered),must,,,
-G15,J3,At least 3 years of post-qualification experience,must,,,
-G15,J3,IFRS financial reporting and audit support,must,,,
-G15,J3,SAP or another ERP,must,,,
-G15,J3,Payroll and tax compliance,must,,,
-G15,J3,QuickBooks,nice,,,
-G15,J3,Cost accounting in a manufacturing setting,nice,,,
-G16,J3,ACCA qualified (part-qualified considered),must,,,
-G16,J3,At least 3 years of post-qualification experience,must,,,
-G16,J3,IFRS financial reporting and audit support,must,,,
-G16,J3,SAP or another ERP,must,,,
-G16,J3,Payroll and tax compliance,must,,,
-G16,J3,QuickBooks,nice,,,
-G16,J3,Cost accounting in a manufacturing setting,nice,,,
-G17,J3,ACCA qualified (part-qualified considered),must,,,
-G17,J3,At least 3 years of post-qualification experience,must,,,
-G17,J3,IFRS financial reporting and audit support,must,,,
-G17,J3,SAP or another ERP,must,,,
-G17,J3,Payroll and tax compliance,must,,,
-G17,J3,QuickBooks,nice,,,
-G17,J3,Cost accounting in a manufacturing setting,nice,,,
-G18,J3,ACCA qualified (part-qualified considered),must,,,
-G18,J3,At least 3 years of post-qualification experience,must,,,
-G18,J3,IFRS financial reporting and audit support,must,,,
-G18,J3,SAP or another ERP,must,,,
-G18,J3,Payroll and tax compliance,must,,,
-G18,J3,QuickBooks,nice,,,
-G18,J3,Cost accounting in a manufacturing setting,nice,,,
-G19,J4,Current RN registration,must,,,
-G19,J4,2+ years of acute care experience,must,,,
-G19,J4,BLS (ACLS preferred),must,,,
-G19,J4,Medication administration and patient education,must,,,
-G19,J4,Electronic health records documentation,must,,,
-G19,J4,Wound care or infection control link-nurse experience,nice,,,
-G20,J4,Current RN registration,must,,,
-G20,J4,2+ years of acute care experience,must,,,
-G20,J4,BLS (ACLS preferred),must,,,
-G20,J4,Medication administration and patient education,must,,,
-G20,J4,Electronic health records documentation,must,,,
-G20,J4,Wound care or infection control link-nurse experience,nice,,,
-G21,J4,Current RN registration,must,,,
-G21,J4,2+ years of acute care experience,must,,,
-G21,J4,BLS (ACLS preferred),must,,,
-G21,J4,Medication administration and patient education,must,,,
-G21,J4,Electronic health records documentation,must,,,
-G21,J4,Wound care or infection control link-nurse experience,nice,,,
-G22,J4,Current RN registration,must,,,
-G22,J4,2+ years of acute care experience,must,,,
-G22,J4,BLS (ACLS preferred),must,,,
-G22,J4,Medication administration and patient education,must,,,
-G22,J4,Electronic health records documentation,must,,,
-G22,J4,Wound care or infection control link-nurse experience,nice,,,
-G23,J4,Current RN registration,must,,,
-G23,J4,2+ years of acute care experience,must,,,
-G23,J4,BLS (ACLS preferred),must,,,
-G23,J4,Medication administration and patient education,must,,,
-G23,J4,Electronic health records documentation,must,,,
-G23,J4,Wound care or infection control link-nurse experience,nice,,,
-G24,J4,Current RN registration,must,,,
-G24,J4,2+ years of acute care experience,must,,,
-G24,J4,BLS (ACLS preferred),must,,,
-G24,J4,Medication administration and patient education,must,,,
-G24,J4,Electronic health records documentation,must,,,
-G24,J4,Wound care or infection control link-nurse experience,nice,,,
-G25,J5,3-5 years of HR experience,must,,,
-G25,J5,End-to-end recruitment and onboarding,must,,,
-G25,J5,Employee relations and knowledge of labor law,must,,,
-G25,J5,HRIS administration,must,,,
-G25,J5,Payroll coordination,must,,,
-G25,J5,CIPD qualification,nice,,,
-G25,J5,Performance management projects,nice,,,
-G26,J5,3-5 years of HR experience,must,,,
-G26,J5,End-to-end recruitment and onboarding,must,,,
-G26,J5,Employee relations and knowledge of labor law,must,,,
-G26,J5,HRIS administration,must,,,
-G26,J5,Payroll coordination,must,,,
-G26,J5,CIPD qualification,nice,,,
-G26,J5,Performance management projects,nice,,,
-G27,J5,3-5 years of HR experience,must,,,
-G27,J5,End-to-end recruitment and onboarding,must,,,
-G27,J5,Employee relations and knowledge of labor law,must,,,
-G27,J5,HRIS administration,must,,,
-G27,J5,Payroll coordination,must,,,
-G27,J5,CIPD qualification,nice,,,
-G27,J5,Performance management projects,nice,,,
-G28,J5,3-5 years of HR experience,must,,,
-G28,J5,End-to-end recruitment and onboarding,must,,,
-G28,J5,Employee relations and knowledge of labor law,must,,,
-G28,J5,HRIS administration,must,,,
-G28,J5,Payroll coordination,must,,,
-G28,J5,CIPD qualification,nice,,,
-G28,J5,Performance management projects,nice,,,
-G29,J5,3-5 years of HR experience,must,,,
-G29,J5,End-to-end recruitment and onboarding,must,,,
-G29,J5,Employee relations and knowledge of labor law,must,,,
-G29,J5,HRIS administration,must,,,
-G29,J5,Payroll coordination,must,,,
-G29,J5,CIPD qualification,nice,,,
-G29,J5,Performance management projects,nice,,,
-G30,J5,3-5 years of HR experience,must,,,
-G30,J5,End-to-end recruitment and onboarding,must,,,
-G30,J5,Employee relations and knowledge of labor law,must,,,
-G30,J5,HRIS administration,must,,,
-G30,J5,Payroll coordination,must,,,
-G30,J5,CIPD qualification,nice,,,
-G30,J5,Performance management projects,nice,,,
+pair_id,job_id,requirement,kind,label,evidence,notes,labeller
+G01,J1,3+ years of professional experience building machine learning systems,must,met,"Machine Learning Engineer, Tamarind Pay | Mar 2022 - Present",4y10m as ML engineer plus 1y8m as data scientist,"claude (AI, at maintainer's request)"
+G01,J1,Strong Python; PyTorch or TensorFlow,must,met,Built PyTorch models for fraud and credit scoring serving 3M requests a day.,,"claude (AI, at maintainer's request)"
+G01,J1,Deploying models with Docker and Kubernetes,must,met,Packaged models with Docker and deployed them on Kubernetes with canary releases.,,"claude (AI, at maintainer's request)"
+G01,J1,SQL and experience with data pipelines (Airflow or similar),must,met,Orchestrated feature pipelines in Airflow over a Postgres warehouse using SQL.,,"claude (AI, at maintainer's request)"
+G01,J1,MLOps tooling such as MLflow,nice,met,Tracked experiments and model versions in MLflow.,,"claude (AI, at maintainer's request)"
+G01,J1,Experience with NLP,nice,not_found,,,"claude (AI, at maintainer's request)"
+G02,J1,3+ years of professional experience building machine learning systems,must,met,Applied Scientist - Granite Insurance (01/2021 - Present),6 years building production models,"claude (AI, at maintainer's request)"
+G02,J1,Strong Python; PyTorch or TensorFlow,must,met,"Tools: Python, TensorFlow, SQL, Prefect, Kubernetes (EKS), Docker",,"claude (AI, at maintainer's request)"
+G02,J1,Deploying models with Docker and Kubernetes,must,met,Containerised inference services and ran them on Amazon EKS.,EKS is managed Kubernetes,"claude (AI, at maintainer's request)"
+G02,J1,SQL and experience with data pipelines (Airflow or similar),must,met,Wrote pipelines in Prefect; heavy use of BigQuery SQL.,Prefect accepted as 'Airflow or similar',"claude (AI, at maintainer's request)"
+G02,J1,MLOps tooling such as MLflow,nice,not_found,,,"claude (AI, at maintainer's request)"
+G02,J1,Experience with NLP,nice,met,Neural text classification for clinical notes (NLP).,,"claude (AI, at maintainer's request)"
+G03,J1,3+ years of professional experience building machine learning systems,must,met,"Logistic regression and gradient boosting (scikit-learn, XGBoost) for marketing response.",3y4m as data scientist building models,"claude (AI, at maintainer's request)"
+G03,J1,Strong Python; PyTorch or TensorFlow,must,partial,"Python, scikit-learn, XGBoost, SQL, statistics, Tableau",Python yes; no PyTorch or TensorFlow,"claude (AI, at maintainer's request)"
+G03,J1,Deploying models with Docker and Kubernetes,must,not_found,,no deployment experience shown,"claude (AI, at maintainer's request)"
+G03,J1,SQL and experience with data pipelines (Airflow or similar),must,partial,Wrote SQL against Snowflake; built feature tables by hand.,SQL yes; no pipeline orchestration,"claude (AI, at maintainer's request)"
+G03,J1,MLOps tooling such as MLflow,nice,not_found,,,"claude (AI, at maintainer's request)"
+G03,J1,Experience with NLP,nice,not_found,,,"claude (AI, at maintainer's request)"
+G04,J1,3+ years of professional experience building machine learning systems,must,not_found,,"software engineering, no professional ML work","claude (AI, at maintainer's request)"
+G04,J1,Strong Python; PyTorch or TensorFlow,must,partial,Side project: fine-tuned a PyTorch image classifier for plant diseases.,strong Python; PyTorch only in a side project,"claude (AI, at maintainer's request)"
+G04,J1,Deploying models with Docker and Kubernetes,must,met,"Python and Go microservices; Docker everywhere, Kubernetes on GKE.",deploys services rather than models,"claude (AI, at maintainer's request)"
+G04,J1,SQL and experience with data pipelines (Airflow or similar),must,partial,Owns the Postgres schema and SQL performance tuning.,SQL yes; no data pipelines,"claude (AI, at maintainer's request)"
+G04,J1,MLOps tooling such as MLflow,nice,not_found,,,"claude (AI, at maintainer's request)"
+G04,J1,Experience with NLP,nice,not_found,,,"claude (AI, at maintainer's request)"
+G05,J1,3+ years of professional experience building machine learning systems,must,partial,"Machine Learning Intern, Indus AI Labs | Jun 2025 - Nov 2025",6-month internship vs 3+ years,"claude (AI, at maintainer's request)"
+G05,J1,Strong Python; PyTorch or TensorFlow,must,met,Trained PyTorch models for Urdu text classification.,,"claude (AI, at maintainer's request)"
+G05,J1,Deploying models with Docker and Kubernetes,must,not_found,,,"claude (AI, at maintainer's request)"
+G05,J1,SQL and experience with data pipelines (Airflow or similar),must,not_found,,,"claude (AI, at maintainer's request)"
+G05,J1,MLOps tooling such as MLflow,nice,not_found,,,"claude (AI, at maintainer's request)"
+G05,J1,Experience with NLP,nice,met,Trained PyTorch models for Urdu text classification.,,"claude (AI, at maintainer's request)"
+G06,J1,3+ years of professional experience building machine learning systems,must,not_found,,accountant,"claude (AI, at maintainer's request)"
+G06,J1,Strong Python; PyTorch or TensorFlow,must,not_found,,basic Python scripting only,"claude (AI, at maintainer's request)"
+G06,J1,Deploying models with Docker and Kubernetes,must,not_found,,,"claude (AI, at maintainer's request)"
+G06,J1,SQL and experience with data pipelines (Airflow or similar),must,not_found,,,"claude (AI, at maintainer's request)"
+G06,J1,MLOps tooling such as MLflow,nice,not_found,,,"claude (AI, at maintainer's request)"
+G06,J1,Experience with NLP,nice,not_found,,,"claude (AI, at maintainer's request)"
+G07,J2,2-4 years of experience in a data analysis role,must,met,"Data Analyst, Northwind Retail | Feb 2023 - Present",5y5m in analyst roles,"claude (AI, at maintainer's request)"
+G07,J2,Advanced SQL and Excel,must,met,Wrote SQL for weekly sales and margin analysis; advanced Excel models.,,"claude (AI, at maintainer's request)"
+G07,J2,Dashboards in Power BI or Tableau,must,met,Built Power BI dashboards used by 12 category managers.,,"claude (AI, at maintainer's request)"
+G07,J2,Clear communication with non-technical stakeholders,must,met,"SQL, Excel, Power BI, Python, pandas, statistics, communication",self-reported; dashboards for category managers support it,"claude (AI, at maintainer's request)"
+G07,J2,Python (pandas) for automation,nice,met,"Ran A/B tests on promotions with Python (pandas, scipy).",,"claude (AI, at maintainer's request)"
+G07,J2,Statistics and A/B testing,nice,met,"Ran A/B tests on promotions with Python (pandas, scipy).",,"claude (AI, at maintainer's request)"
+G08,J2,2-4 years of experience in a data analysis role,must,met,"BI Analyst, Atlas Foods (2022 - present)",about 4-6 years (year-only dates),"claude (AI, at maintainer's request)"
+G08,J2,Advanced SQL and Excel,must,met,"SKILLS: T-SQL, Excel, Looker, VBA, stakeholder presentations",,"claude (AI, at maintainer's request)"
+G08,J2,Dashboards in Power BI or Tableau,must,partial,Looker dashboards for supply chain teams; presented monthly to directors.,"Looker, not Power BI or Tableau: equivalent BI tool","claude (AI, at maintainer's request)"
+G08,J2,Clear communication with non-technical stakeholders,must,met,Looker dashboards for supply chain teams; presented monthly to directors.,,"claude (AI, at maintainer's request)"
+G08,J2,Python (pandas) for automation,nice,not_found,,,"claude (AI, at maintainer's request)"
+G08,J2,Statistics and A/B testing,nice,not_found,,,"claude (AI, at maintainer's request)"
+G09,J2,2-4 years of experience in a data analysis role,must,partial,Weekly campaign reports in Excel and Google Analytics.,"marketing reporting, not a data analysis role","claude (AI, at maintainer's request)"
+G09,J2,Advanced SQL and Excel,must,partial,"Excel, Google Analytics, Canva, communication",Excel yes; no SQL,"claude (AI, at maintainer's request)"
+G09,J2,Dashboards in Power BI or Tableau,must,not_found,,,"claude (AI, at maintainer's request)"
+G09,J2,Clear communication with non-technical stakeholders,must,met,Coordinated with designers and sales on launch plans.,,"claude (AI, at maintainer's request)"
+G09,J2,Python (pandas) for automation,nice,not_found,,,"claude (AI, at maintainer's request)"
+G09,J2,Statistics and A/B testing,nice,not_found,,,"claude (AI, at maintainer's request)"
+G10,J2,2-4 years of experience in a data analysis role,must,partial,"Analytics Intern, Summit Bank | May 2025 - Present","1y7m, as an intern","claude (AI, at maintainer's request)"
+G10,J2,Advanced SQL and Excel,must,partial,"SQL, Tableau, Python, Excel",SQL used; Excel only listed,"claude (AI, at maintainer's request)"
+G10,J2,Dashboards in Power BI or Tableau,must,met,Wrote SQL queries and Tableau dashboards for branch performance.,,"claude (AI, at maintainer's request)"
+G10,J2,Clear communication with non-technical stakeholders,must,not_found,,not shown,"claude (AI, at maintainer's request)"
+G10,J2,Python (pandas) for automation,nice,met,Automated a monthly report with Python.,,"claude (AI, at maintainer's request)"
+G10,J2,Statistics and A/B testing,nice,not_found,,,"claude (AI, at maintainer's request)"
+G11,J2,2-4 years of experience in a data analysis role,must,met,"Data Analyst, Summit Bank | Jan 2016 - Mar 2019",11+ years; overqualified is not a screen-out,"claude (AI, at maintainer's request)"
+G11,J2,Advanced SQL and Excel,must,met,Excel and SQL reporting for risk.,,"claude (AI, at maintainer's request)"
+G11,J2,Dashboards in Power BI or Tableau,must,met,"SQL, Python (pandas), Tableau executive dashboards.",,"claude (AI, at maintainer's request)"
+G11,J2,Clear communication with non-technical stakeholders,must,partial,"SQL, Python (pandas), Tableau executive dashboards.","implied by executive dashboards, not stated","claude (AI, at maintainer's request)"
+G11,J2,Python (pandas) for automation,nice,met,"SQL, Python (pandas), Tableau executive dashboards.",,"claude (AI, at maintainer's request)"
+G11,J2,Statistics and A/B testing,nice,met,"Pricing models, experiment design and A/B testing at scale.",,"claude (AI, at maintainer's request)"
+G12,J2,2-4 years of experience in a data analysis role,must,not_found,,nurse,"claude (AI, at maintainer's request)"
+G12,J2,Advanced SQL and Excel,must,partial,Kept audit spreadsheets in Excel for the ward's falls data.,Excel only,"claude (AI, at maintainer's request)"
+G12,J2,Dashboards in Power BI or Tableau,must,not_found,,,"claude (AI, at maintainer's request)"
+G12,J2,Clear communication with non-technical stakeholders,must,not_found,,,"claude (AI, at maintainer's request)"
+G12,J2,Python (pandas) for automation,nice,not_found,,,"claude (AI, at maintainer's request)"
+G12,J2,Statistics and A/B testing,nice,not_found,,,"claude (AI, at maintainer's request)"
+G13,J3,ACCA qualified (part-qualified considered),must,met,ACCA member since 2021,,"claude (AI, at maintainer's request)"
+G13,J3,At least 3 years of post-qualification experience,must,met,"Accountant, Crescent Textiles | Jan 2021 - Present",about 6 years since qualifying,"claude (AI, at maintainer's request)"
+G13,J3,IFRS financial reporting and audit support,must,met,Month-end close and IFRS financial statements for a 900-person mill.,,"claude (AI, at maintainer's request)"
+G13,J3,SAP or another ERP,must,met,Cost accounting for three production lines in SAP.,,"claude (AI, at maintainer's request)"
+G13,J3,Payroll and tax compliance,must,met,Supported external audit; payroll and sales tax compliance.,,"claude (AI, at maintainer's request)"
+G13,J3,QuickBooks,nice,not_found,,,"claude (AI, at maintainer's request)"
+G13,J3,Cost accounting in a manufacturing setting,nice,met,Cost accounting for three production lines in SAP.,,"claude (AI, at maintainer's request)"
+G14,J3,ACCA qualified (part-qualified considered),must,met,"Yusuf Haddad, Chartered Accountant (ICAP)",CA (ICAP) is an equivalent professional qualification,"claude (AI, at maintainer's request)"
+G14,J3,At least 3 years of post-qualification experience,must,met,"Finance Manager, Granite Cement Ltd (2019 - Present)",7+ years qualified work,"claude (AI, at maintainer's request)"
+G14,J3,IFRS financial reporting and audit support,must,met,Prepared statutory financial statements under International Financial Reporting Standards.,IFRS spelled out,"claude (AI, at maintainer's request)"
+G14,J3,SAP or another ERP,must,met,Ran the Oracle ERP general ledger and month-end close.,Oracle counts as 'another ERP',"claude (AI, at maintainer's request)"
+G14,J3,Payroll and tax compliance,must,partial,Withholding tax returns and statutory audit liaison.,tax yes; payroll not shown,"claude (AI, at maintainer's request)"
+G14,J3,QuickBooks,nice,not_found,,,"claude (AI, at maintainer's request)"
+G14,J3,Cost accounting in a manufacturing setting,nice,not_found,,"manufacturer, but cost accounting not stated","claude (AI, at maintainer's request)"
+G15,J3,ACCA qualified (part-qualified considered),must,partial,"ACCA (part-qualified, 9 of 13 papers)",part-qualified is considered,"claude (AI, at maintainer's request)"
+G15,J3,At least 3 years of post-qualification experience,must,not_found,,not yet qualified,"claude (AI, at maintainer's request)"
+G15,J3,IFRS financial reporting and audit support,must,not_found,,,"claude (AI, at maintainer's request)"
+G15,J3,SAP or another ERP,must,not_found,,"QuickBooks is accounting software, not an ERP","claude (AI, at maintainer's request)"
+G15,J3,Payroll and tax compliance,must,met,Payroll for 120 staff and bank reconciliations in QuickBooks.,also prepares sales tax workings,"claude (AI, at maintainer's request)"
+G15,J3,QuickBooks,nice,met,Payroll for 120 staff and bank reconciliations in QuickBooks.,,"claude (AI, at maintainer's request)"
+G15,J3,Cost accounting in a manufacturing setting,nice,not_found,,,"claude (AI, at maintainer's request)"
+G16,J3,ACCA qualified (part-qualified considered),must,partial,ACA trainee (exams in progress),part-qualified,"claude (AI, at maintainer's request)"
+G16,J3,At least 3 years of post-qualification experience,must,not_found,,not yet qualified,"claude (AI, at maintainer's request)"
+G16,J3,IFRS financial reporting and audit support,must,met,External audits of manufacturing and retail clients under IFRS.,,"claude (AI, at maintainer's request)"
+G16,J3,SAP or another ERP,must,not_found,,,"claude (AI, at maintainer's request)"
+G16,J3,Payroll and tax compliance,must,partial,"Tested revenue, inventory and payroll controls.",audits payroll rather than running it,"claude (AI, at maintainer's request)"
+G16,J3,QuickBooks,nice,not_found,,,"claude (AI, at maintainer's request)"
+G16,J3,Cost accounting in a manufacturing setting,nice,not_found,,,"claude (AI, at maintainer's request)"
+G17,J3,ACCA qualified (part-qualified considered),must,not_found,,,"claude (AI, at maintainer's request)"
+G17,J3,At least 3 years of post-qualification experience,must,not_found,,no dates and no qualification,"claude (AI, at maintainer's request)"
+G17,J3,IFRS financial reporting and audit support,must,not_found,,,"claude (AI, at maintainer's request)"
+G17,J3,SAP or another ERP,must,not_found,,QuickBooks and Xero are not ERPs,"claude (AI, at maintainer's request)"
+G17,J3,Payroll and tax compliance,must,not_found,,,"claude (AI, at maintainer's request)"
+G17,J3,QuickBooks,nice,met,"Bookkeeping, invoicing and bank reconciliations in QuickBooks and Xero.",,"claude (AI, at maintainer's request)"
+G17,J3,Cost accounting in a manufacturing setting,nice,not_found,,,"claude (AI, at maintainer's request)"
+G18,J3,ACCA qualified (part-qualified considered),must,not_found,,software engineer,"claude (AI, at maintainer's request)"
+G18,J3,At least 3 years of post-qualification experience,must,not_found,,,"claude (AI, at maintainer's request)"
+G18,J3,IFRS financial reporting and audit support,must,not_found,,,"claude (AI, at maintainer's request)"
+G18,J3,SAP or another ERP,must,partial,Built the billing module integrating with SAP for invoicing.,"integrates SAP as a developer, not as an accountant","claude (AI, at maintainer's request)"
+G18,J3,Payroll and tax compliance,must,not_found,,,"claude (AI, at maintainer's request)"
+G18,J3,QuickBooks,nice,not_found,,,"claude (AI, at maintainer's request)"
+G18,J3,Cost accounting in a manufacturing setting,nice,not_found,,,"claude (AI, at maintainer's request)"
+G19,J4,Current RN registration,must,met,Amara Nwosu RN,,"claude (AI, at maintainer's request)"
+G19,J4,2+ years of acute care experience,must,met,30-bed acute medical ward; medication administration and patient education.,6+ years,"claude (AI, at maintainer's request)"
+G19,J4,BLS (ACLS preferred),must,met,"BLS, ACLS",ACLS too (preferred),"claude (AI, at maintainer's request)"
+G19,J4,Medication administration and patient education,must,met,30-bed acute medical ward; medication administration and patient education.,,"claude (AI, at maintainer's request)"
+G19,J4,Electronic health records documentation,must,met,Documentation in Epic electronic health records.,,"claude (AI, at maintainer's request)"
+G19,J4,Wound care or infection control link-nurse experience,nice,met,Infection control link nurse for the ward.,,"claude (AI, at maintainer's request)"
+G20,J4,Current RN registration,must,met,Registered with the Pakistan Nursing Council.,"current registration, Pakistan","claude (AI, at maintainer's request)"
+G20,J4,2+ years of acute care experience,must,met,Care for 25 acutely unwell adult patients per shift.,4 years as staff nurse,"claude (AI, at maintainer's request)"
+G20,J4,BLS (ACLS preferred),must,met,Certificates: Basic Life Support (2024),BLS spelled out,"claude (AI, at maintainer's request)"
+G20,J4,Medication administration and patient education,must,met,Administering medicines and teaching patients about discharge plans.,,"claude (AI, at maintainer's request)"
+G20,J4,Electronic health records documentation,must,met,Electronic patient record entries for every shift.,same thing in other words,"claude (AI, at maintainer's request)"
+G20,J4,Wound care or infection control link-nurse experience,nice,not_found,,,"claude (AI, at maintainer's request)"
+G21,J4,Current RN registration,must,met,"Registered Nurse, City General Hospital | Sep 2025 - Present",,"claude (AI, at maintainer's request)"
+G21,J4,2+ years of acute care experience,must,partial,Preceptorship on a surgical ward; medication administration.,"1y4m, below 2 years","claude (AI, at maintainer's request)"
+G21,J4,BLS (ACLS preferred),must,met,BLS,,"claude (AI, at maintainer's request)"
+G21,J4,Medication administration and patient education,must,partial,Preceptorship on a surgical ward; medication administration.,patient education not shown,"claude (AI, at maintainer's request)"
+G21,J4,Electronic health records documentation,must,not_found,,,"claude (AI, at maintainer's request)"
+G21,J4,Wound care or infection control link-nurse experience,nice,not_found,,,"claude (AI, at maintainer's request)"
+G22,J4,Current RN registration,must,not_found,,"healthcare assistant, not a registered nurse","claude (AI, at maintainer's request)"
+G22,J4,2+ years of acute care experience,must,partial,"Personal care, observations and vital signs on an acute medical ward.","acute ward experience, but not as a nurse","claude (AI, at maintainer's request)"
+G22,J4,BLS (ACLS preferred),must,not_found,,,"claude (AI, at maintainer's request)"
+G22,J4,Medication administration and patient education,must,not_found,,HCAs do not administer medication,"claude (AI, at maintainer's request)"
+G22,J4,Electronic health records documentation,must,not_found,,,"claude (AI, at maintainer's request)"
+G22,J4,Wound care or infection control link-nurse experience,nice,met,Infection control and hand hygiene audits.,,"claude (AI, at maintainer's request)"
+G23,J4,Current RN registration,must,not_found,,medical receptionist,"claude (AI, at maintainer's request)"
+G23,J4,2+ years of acute care experience,must,not_found,,,"claude (AI, at maintainer's request)"
+G23,J4,BLS (ACLS preferred),must,not_found,,,"claude (AI, at maintainer's request)"
+G23,J4,Medication administration and patient education,must,not_found,,,"claude (AI, at maintainer's request)"
+G23,J4,Electronic health records documentation,must,partial,Booked appointments and managed patient records in the clinic system.,"administrative records, not clinical documentation","claude (AI, at maintainer's request)"
+G23,J4,Wound care or infection control link-nurse experience,nice,not_found,,,"claude (AI, at maintainer's request)"
+G24,J4,Current RN registration,must,not_found,,teacher,"claude (AI, at maintainer's request)"
+G24,J4,2+ years of acute care experience,must,not_found,,,"claude (AI, at maintainer's request)"
+G24,J4,BLS (ACLS preferred),must,not_found,,First Aid at Work is not BLS,"claude (AI, at maintainer's request)"
+G24,J4,Medication administration and patient education,must,not_found,,,"claude (AI, at maintainer's request)"
+G24,J4,Electronic health records documentation,must,not_found,,,"claude (AI, at maintainer's request)"
+G24,J4,Wound care or infection control link-nurse experience,nice,not_found,,,"claude (AI, at maintainer's request)"
+G25,J5,3-5 years of HR experience,must,met,"HR Generalist, Swift Couriers | Apr 2022 - Present",6y10m in HR,"claude (AI, at maintainer's request)"
+G25,J5,End-to-end recruitment and onboarding,must,met,End-to-end recruitment for warehouse and office roles; onboarding for 300 hires a year.,,"claude (AI, at maintainer's request)"
+G25,J5,Employee relations and knowledge of labor law,must,met,Employee relations cases and policy advice in line with labor law.,,"claude (AI, at maintainer's request)"
+G25,J5,HRIS administration,must,met,Administered BambooHR (HRIS) and coordinated monthly payroll with finance.,,"claude (AI, at maintainer's request)"
+G25,J5,Payroll coordination,must,met,Administered BambooHR (HRIS) and coordinated monthly payroll with finance.,,"claude (AI, at maintainer's request)"
+G25,J5,CIPD qualification,nice,not_found,,,"claude (AI, at maintainer's request)"
+G25,J5,Performance management projects,nice,not_found,,,"claude (AI, at maintainer's request)"
+G26,J5,3-5 years of HR experience,must,met,"People Partner, Orchid Telecom (Mar 2021 - Present)",7 years in HR,"claude (AI, at maintainer's request)"
+G26,J5,End-to-end recruitment and onboarding,must,met,Talent acquisition for engineering and sales.,talent acquisition + new-joiner induction = recruitment and onboarding,"claude (AI, at maintainer's request)"
+G26,J5,Employee relations and knowledge of labor law,must,met,Grievance and disciplinary cases; UAE labour law compliance.,employee relations in other words,"claude (AI, at maintainer's request)"
+G26,J5,HRIS administration,must,met,Workday administration and payroll inputs.,Workday is an HRIS,"claude (AI, at maintainer's request)"
+G26,J5,Payroll coordination,must,met,Workday administration and payroll inputs.,,"claude (AI, at maintainer's request)"
+G26,J5,CIPD qualification,nice,met,CIPD Level 5,,"claude (AI, at maintainer's request)"
+G26,J5,Performance management projects,nice,not_found,,,"claude (AI, at maintainer's request)"
+G27,J5,3-5 years of HR experience,must,met,"Recruiter, Summit Bank | Jun 2023 - Present",5 years in recruitment,"claude (AI, at maintainer's request)"
+G27,J5,End-to-end recruitment and onboarding,must,met,Full-cycle recruitment for branch roles; onboarding coordination.,,"claude (AI, at maintainer's request)"
+G27,J5,Employee relations and knowledge of labor law,must,not_found,,,"claude (AI, at maintainer's request)"
+G27,J5,HRIS administration,must,not_found,,,"claude (AI, at maintainer's request)"
+G27,J5,Payroll coordination,must,not_found,,,"claude (AI, at maintainer's request)"
+G27,J5,CIPD qualification,nice,not_found,,,"claude (AI, at maintainer's request)"
+G27,J5,Performance management projects,nice,not_found,,,"claude (AI, at maintainer's request)"
+G28,J5,3-5 years of HR experience,must,partial,"Payroll Officer, Crescent Textiles | Jan 2021 - Present","7 years in payroll, an HR-adjacent function","claude (AI, at maintainer's request)"
+G28,J5,End-to-end recruitment and onboarding,must,not_found,,,"claude (AI, at maintainer's request)"
+G28,J5,Employee relations and knowledge of labor law,must,partial,Monthly payroll for 900 staff; statutory deductions under labor law.,labor law yes; employee relations not shown,"claude (AI, at maintainer's request)"
+G28,J5,HRIS administration,must,met,Maintains employee records in the HRIS.,,"claude (AI, at maintainer's request)"
+G28,J5,Payroll coordination,must,met,Monthly payroll for 900 staff; statutory deductions under labor law.,,"claude (AI, at maintainer's request)"
+G28,J5,CIPD qualification,nice,not_found,,,"claude (AI, at maintainer's request)"
+G28,J5,Performance management projects,nice,not_found,,,"claude (AI, at maintainer's request)"
+G29,J5,3-5 years of HR experience,must,not_found,,office administrator,"claude (AI, at maintainer's request)"
+G29,J5,End-to-end recruitment and onboarding,must,partial,Helped HR file new-hire paperwork.,onboarding admin only,"claude (AI, at maintainer's request)"
+G29,J5,Employee relations and knowledge of labor law,must,not_found,,,"claude (AI, at maintainer's request)"
+G29,J5,HRIS administration,must,not_found,,,"claude (AI, at maintainer's request)"
+G29,J5,Payroll coordination,must,not_found,,,"claude (AI, at maintainer's request)"
+G29,J5,CIPD qualification,nice,not_found,,,"claude (AI, at maintainer's request)"
+G29,J5,Performance management projects,nice,not_found,,,"claude (AI, at maintainer's request)"
+G30,J5,3-5 years of HR experience,must,not_found,,marketing manager,"claude (AI, at maintainer's request)"
+G30,J5,End-to-end recruitment and onboarding,must,partial,Led a team of six; hired two marketers; ran campaign planning.,hired for own team,"claude (AI, at maintainer's request)"
+G30,J5,Employee relations and knowledge of labor law,must,not_found,,,"claude (AI, at maintainer's request)"
+G30,J5,HRIS administration,must,not_found,,,"claude (AI, at maintainer's request)"
+G30,J5,Payroll coordination,must,not_found,,,"claude (AI, at maintainer's request)"
+G30,J5,CIPD qualification,nice,not_found,,,"claude (AI, at maintainer's request)"
+G30,J5,Performance management projects,nice,not_found,,,"claude (AI, at maintainer's request)"

@@ -41,7 +41,16 @@ brief (code review of `AI_powered_Resume_screening-` at commit `5fc9fa9`).
   descriptions turned into requirements ("logistics company" -> logistics);
   "SAP or another ERP" split into two requirements; "BLS (ACLS preferred)"
   made BLS nice-to-have.
-- `[eval]` extra (reportlab, scikit-learn, pyarrow).
+- `[eval]` extra (reportlab, scikit-learn, pyarrow, openpyxl).
+- Golden set labelled by Claude at the maintainer's request (recorded in a
+  new `labeller` column and stated in `eval/results.md`): 192 requirement
+  lines judged with verbatim evidence, overall labels from a fixed rule
+  (`derive_overall`). Result: AUC 0.92 strong-vs-rest and 0.81 fit-vs-low;
+  current bands agree with 67% of labels (kappa 0.47); fitted thresholds
+  reach only 50% leave-one-out, so the 0.60 / 0.42 bands are kept. Failure
+  modes: synonyms (strong nurses and HR people scored low), unmodelled
+  qualifications and heavy experience weights (adjacent roles scored high).
+  Gate baseline saved in `eval/golden/baseline.json`.
 
 ### Phase 2 - installable `recruitiq` package
 - `pyproject.toml`: package `recruitiq` (Python 3.11-3.13). Core dependencies
